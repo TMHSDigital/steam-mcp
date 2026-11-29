@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tool reference: all 39 Steam MCP tools</title>
+<title>Tool reference: all 40 Steam MCP tools</title>
 <meta name="description" content="Every Steam MCP Server tool with its inputs, the API key it needs, and whether it reads, writes, or runs locally.">
 <link rel="canonical" href="https://tmhsdigital.github.io/steam-mcp/tools.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Steam MCP Server">
-<meta property="og:title" content="Tool reference: all 39 Steam MCP tools">
+<meta property="og:title" content="Tool reference: all 40 Steam MCP tools">
 <meta property="og:description" content="Every Steam MCP Server tool with its inputs, the API key it needs, and whether it reads, writes, or runs locally.">
 <meta property="og:url" content="https://tmhsdigital.github.io/steam-mcp/tools.html">
 <meta property="og:image" content="https://tmhsdigital.github.io/steam-mcp/assets/og.png">
@@ -52,6 +52,7 @@
           <li><a class="k-none" href="#steam_getDeckCompatibility">getDeckCompatibility</a></li>
           <li><a class="k-none" href="#steam_getFeatured">getFeatured</a></li>
           <li><a class="k-none" href="#steam_compareApps">compareApps</a></li>
+          <li><a class="k-none" href="#steam_browseByTag">browseByTag</a></li>
         </ul>
       </li>
       <li><a class="set" href="#set-community">community</a>
@@ -105,7 +106,7 @@
   </nav>
   <main id="main">
     <h1 class="page-title">Tool reference</h1>
-    <p class="lede">All 39 tools, generated from the server's own registrations: the description your agent reads, the inputs it can pass, and the key the tool needs. Tool names in the server are prefixed <code>steam_</code>.</p>
+    <p class="lede">All 40 tools, generated from the server's own registrations: the description your agent reads, the inputs it can pass, and the key the tool needs. Tool names in the server are prefixed <code>steam_</code>.</p>
     <ul class="legend">
       <li><span class="sw k-none" aria-hidden="true"></span>No key</li>
       <li><span class="sw k-local" aria-hidden="true"></span>Local, no network</li>
@@ -114,7 +115,7 @@
       <li><span class="sw k-financial" aria-hidden="true"></span>Financial API key</li>
     </ul>
     <section class="group" id="set-store" aria-labelledby="h-store">
-      <h2 id="h-store"><code>store</code> <span class="n">12 tools, on by default</span></h2>
+      <h2 id="h-store"><code>store</code> <span class="n">13 tools, on by default</span></h2>
       <p class="lede">Store pages, search, player counts, prices, reviews, news, Deck status, featured lists.</p>
       <article class="tool k-none" id="steam_getAppDetails">
         <h3>Get App Details</h3>
@@ -269,6 +270,20 @@
           <caption>Inputs</caption>
           <tbody>
           <tr><th scope="row"><code>appids</code> <span class="req">required</span></th><td>Steam appids to compare (2-10)</td></tr>
+          <tr><th scope="row"><code>cc</code></th><td>Two-letter country code for prices (default: US)</td></tr>
+          </tbody>
+        </table>
+      </article>
+      <article class="tool k-none" id="steam_browseByTag">
+        <h3>Browse By Tag</h3>
+        <p class="meta"><code>steam_browseByTag</code><span class="badge"><span class="sw k-none" aria-hidden="true"></span>No key</span><span class="badge">Read only</span><span class="badge" title="Also returns structuredContent that matches a declared outputSchema">Typed output</span></p>
+        <p class="desc">List released games that have every given user tag (e.g. &quot;Roguelike Deckbuilder&quot; + &quot;Cozy&quot;), sorted by top sellers, newest, or review score, with price, reviews, release date, and top tags. Use it to find comparables for steam_compareApps. Unknown tag names fail with close matches. No API key required.</p>
+        <table class="params">
+          <caption>Inputs</caption>
+          <tbody>
+          <tr><th scope="row"><code>tags</code> <span class="req">required</span></th><td>User tag names, e.g. [&quot;Roguelike Deckbuilder&quot;, &quot;Cozy&quot;]. Apps must have every tag. Case-insensitive.</td></tr>
+          <tr><th scope="row"><code>sort</code></th><td>top_sellers (default), new (latest release first), or reviews (highest percent positive)</td></tr>
+          <tr><th scope="row"><code>limit</code></th><td>Apps to return (default: 20)</td></tr>
           <tr><th scope="row"><code>cc</code></th><td>Two-letter country code for prices (default: US)</td></tr>
           </tbody>
         </table>

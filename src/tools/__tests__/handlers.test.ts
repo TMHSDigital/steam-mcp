@@ -227,6 +227,18 @@ const CASES: Record<string, Case> = {
     fixture: { "620": { success: true, data: { name: "Portal 2" } }, "400": { success: true, data: { name: "Portal" } } },
     expect: ['"name":"Portal 2"', '"name":"Portal"'],
   },
+  steam_browseByTag: {
+    args: { tags: ["puzzle"] },
+    // Both GetTagList and IStoreQueryService/Query read only their own fields of `response`.
+    fixture: {
+      response: {
+        tags: [{ tagid: 1664, name: "Puzzle" }],
+        metadata: { total_matching_records: 26934 },
+        store_items: [{ appid: 620, success: 1, name: "Portal 2", tags: [{ tagid: 1664, weight: 900 }] }],
+      },
+    },
+    expect: ['"name":"Portal 2"', '"tagid":1664'],
+  },
   steam_validateStoreAssetDir: {
     args: { dir: tmpdir() },
     expect: ['"missing_slots"'],

@@ -29,6 +29,8 @@ const CHECKS = [
   ["steam_getDeckCompatibility", { appids: [620] }, ["reports.0.category", "reports.0.tests.0.result"]],
   ["steam_getFeatured", { limit: 2 }, ["lists.top_sellers.0.appid", "lists.new_releases.0.name"]],
   ["steam_compareApps", { appids: [620, 400] }, ["apps.0.name", "apps.0.review_count", "apps.1.price", "apps.0.tags.0"]],
+  ["steam_browseByTag", { tags: ["Puzzle"], limit: 3 }, ["tags.0.tagid", "total_matching", "apps.0.appid", "apps.0.name", "apps.0.review_count", "apps.0.tags.0"]],
+  ["steam_browseByTag", { tags: ["Puzzle", "Cozy"], sort: "new", limit: 3 }, ["apps.0.release_date", "apps.2.appid"]],
 ];
 
 function get(obj, path) {

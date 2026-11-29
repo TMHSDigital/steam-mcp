@@ -47,7 +47,7 @@ export function registerPrompts(server: McpServer, available: ReadonlySet<string
         appids: z
           .string()
           .regex(/^\d+(\s*,\s*\d+)*$/, "Comma-separated appids")
-          .describe("Comma-separated appids, e.g. 413150,1145360,367520"),
+          .describe("Comma-separated appids, e.g. 413150,1145360,367520. No appids yet? steam_browseByTag finds the top games for your tags."),
       },
     },
     ({ appids }) =>

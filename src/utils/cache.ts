@@ -15,6 +15,8 @@ const TTL_RULES: Array<[RegExp, number]> = [
   // User tags (#118): the tag name list changes very rarely.
   [/\/IStoreService\/GetTagList\//, 86400],
   [/\/IStoreBrowseService\/GetItems\//, 3600],
+  // Tag browse lists (#142): top sellers move during the day.
+  [/\/IStoreQueryService\/Query\//, 900],
 ];
 
 const MAX_ENTRIES = 500;

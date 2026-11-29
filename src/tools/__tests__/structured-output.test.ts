@@ -77,6 +77,19 @@ const CASES: Record<string, { args: Record<string, unknown>; fixture?: unknown; 
     args: { appids: [620, 400] },
     fetch: compareFetch,
   },
+  steam_browseByTag: {
+    args: { tags: ["Puzzle"] },
+    fixture: {
+      response: {
+        tags: [{ tagid: 1664, name: "Puzzle" }],
+        metadata: { total_matching_records: 2 },
+        store_items: [
+          { appid: 620, success: 1, name: "Portal 2", best_purchase_option: { formatted_final_price: "$9.99", final_price_in_cents: "999" }, reviews: { summary_filtered: { review_count: 10, percent_positive: 98, review_score_label: "Very Positive" } }, release: { steam_release_date: 1303171200 }, tags: [{ tagid: 1664, weight: 1 }] },
+          { appid: 3164330, success: 1, name: "Infinity Nikki", is_free: true },
+        ],
+      },
+    },
+  },
   steam_getSalesSummary: {
     args: { start_date: "2026-10-01", end_date: "2026-10-02", compare_previous: true },
     fixture: salesFixture,

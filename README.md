@@ -12,14 +12,14 @@
   <a href="https://www.npmjs.com/package/@tmhs/steam-mcp"><img src="https://img.shields.io/npm/v/@tmhs/steam-mcp" alt="npm version"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-CC_BY--ND_4.0-lightgrey" alt="license: CC BY-ND 4.0"></a>
   <a href="https://github.com/TMHSDigital/Steam-MCP/actions/workflows/ci.yml"><img src="https://github.com/TMHSDigital/Steam-MCP/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://github.com/TMHSDigital/Steam-MCP#available-tools---39-total"><img src="https://img.shields.io/badge/MCP_tools-39-blue" alt="MCP tools"></a>
+  <a href="https://github.com/TMHSDigital/Steam-MCP#available-tools---40-total"><img src="https://img.shields.io/badge/MCP_tools-40-blue" alt="MCP tools"></a>
 </p>
 
 <p align="center"><a href="https://tmhsdigital.github.io/steam-mcp/">Website</a> - <a href="https://tmhsdigital.github.io/steam-mcp/tools.html">Tool reference</a> - <a href="CHANGELOG.md">Changelog</a></p>
 
 ---
 
-<p align="center"><strong>39 MCP tools</strong> - 32 read - 5 write - 2 SDK guides</p>
+<p align="center"><strong>40 MCP tools</strong> - 33 read - 5 write - 2 SDK guides</p>
 
 Works with Cursor, Claude Code, Claude Desktop, VS Code, Windsurf, and any other MCP client. It is also the live-data half of the [Steam Developer Tools](https://github.com/TMHSDigital/Steam-Cursor-Plugin) Cursor plugin.
 
@@ -42,6 +42,7 @@ Agent: 102,022 people are in TF2 right now. Reviews are Very Positive: 91% of 1,
 **Before launch**
 - "Check every image in ./marketing against Steam's store art sizes and tell me which slots are missing." (`steam_validateStoreAssetDir`)
 - "Check my library hero against Valve's guidelines: no baked-in logo, no visible seam." (`steam_validateStoreAsset`)
+- "What are the top-selling Roguelike Deckbuilder + Cozy games, and how do they compare on price and reviews?" (`steam_browseByTag`, `steam_compareApps`)
 - "Compare the price of my top three competitors in the US, Germany, Brazil, and Turkey." (`steam_compareApps`, `steam_getRegionalPricing`)
 
 **After launch**
@@ -242,7 +243,7 @@ That combination is the only way a write tool sends a Partner API request.
 
 See [SECURITY.md](SECURITY.md) for supported versions and how to report a vulnerability.
 
-## Available Tools - 39 Total
+## Available Tools - 40 Total
 
 ### Toolsets
 
@@ -269,7 +270,7 @@ Ready-made workflows that most clients show as slash commands. Each one tells th
 
 | Prompt | Arguments | Needs toolsets | What you get |
 |--------|-----------|----------------|--------------|
-| `competitor-snapshot` | `appids` (comma-separated) | store | Side-by-side price, reviews, live players, genres, and recent news |
+| `competitor-snapshot` | `appids` (comma-separated; find them with `steam_browseByTag`) | store | Side-by-side price, reviews, live players, genres, and recent news |
 | `achievement-health` | `appid` | store, publisher | Achievements that look unobtainable (<0.1%), trivial (>90%), or badly described |
 | `review-digest` | `appid`, optional `language`, `since` | store | Positive and negative review themes with counts and quotes |
 | `sales-report` | `appid`, optional `days` (default 7, max 92) | publisher (Financial API Group key) | Totals vs the previous period, top gaining and losing countries, best and worst day |
@@ -293,10 +294,10 @@ Reference data a client can attach so the agent does not guess:
 
 ### Typed output
 
-These tools declare an MCP `outputSchema` and return `structuredContent` next to the usual JSON text, so clients that support structured output get typed fields without parsing text: `steam_getPlayerCount`, `steam_getAppReviewSummary`, `steam_getPriceOverview`, `steam_compareApps`, `steam_getSalesSummary`. The tool reference on the [website](https://tmhsdigital.github.io/steam-mcp/tools.html) marks them "Typed output".
+These tools declare an MCP `outputSchema` and return `structuredContent` next to the usual JSON text, so clients that support structured output get typed fields without parsing text: `steam_getPlayerCount`, `steam_getAppReviewSummary`, `steam_getPriceOverview`, `steam_compareApps`, `steam_browseByTag`, `steam_getSalesSummary`. The tool reference on the [website](https://tmhsdigital.github.io/steam-mcp/tools.html) marks them "Typed output".
 
 <details>
-<summary><strong>Read Tools (No Auth) - 16 tools</strong></summary>
+<summary><strong>Read Tools (No Auth) - 17 tools</strong></summary>
 
 These work without an API key:
 
@@ -317,6 +318,7 @@ These work without an API key:
 | `steam_getDeckCompatibility` | Steam Deck category (verified, playable, unsupported) and each test result in plain language, for up to 20 apps. Unofficial store endpoint. |
 | `steam_getFeatured` | Current top sellers, new releases, specials, and coming soon for a region |
 | `steam_compareApps` | One compact table for 2-10 apps: price, release date, genres, top user tags, metacritic, reviews, current players, languages. Typed output. |
+| `steam_browseByTag` | Released games that have every given user tag (up to 5, e.g. "Roguelike Deckbuilder" + "Cozy"), by top sellers, newest, or review score, with price, reviews, release date, and top tags. Unknown tags fail with close matches. Typed output. |
 | `steam_getGlobalStatsForGame` | All-player totals for aggregated stats, with optional daily history. Keyless when stat names are given. |
 
 </details>
@@ -365,7 +367,7 @@ The five HTTP write tools are in the `mutations` toolset, which is off unless `S
 </details>
 
 <details>
-<summary><strong>Steam API Endpoints (32 endpoints)</strong></summary>
+<summary><strong>Steam API Endpoints (33 endpoints)</strong></summary>
 
 | Endpoint | Auth |
 |----------|------|
@@ -381,6 +383,7 @@ The five HTTP write tools are in the `mutations` toolset, which is off unless `S
 | `store.steampowered.com/saleaction/ajaxgetdeckappcompatibilityreport` (unofficial) | None |
 | `IStoreBrowseService/GetItems/v1` (user tags) | None |
 | `IStoreService/GetTagList/v1` | None |
+| `IStoreQueryService/Query/v1` (browse by tag, unofficial) | None |
 | `ISteamUser/GetPlayerSummaries/v2` | API key |
 | `IPlayerService/GetOwnedGames/v1` | API key |
 | `ISteamUser/ResolveVanityURL/v1` | API key |

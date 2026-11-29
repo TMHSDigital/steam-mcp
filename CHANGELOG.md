@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `steam_browseByTag` (store toolset, keyless, typed output): released games that have every given user tag (1-5 names, case-insensitive), sorted by `top_sellers` (default), `new`, or `reviews`, as compact rows with price, review summary, release date, and top tags, ready for `steam_compareApps`. It reads the store's own browse endpoint, `IStoreQueryService/Query`, whose sort values were matched against the store's search. Unknown tag names fail with close matches instead of returning nothing. The nightly contract check covers it, and the `competitor-snapshot` prompt says how to find appids with it. (#142)
 - `steam_getSalesSummary` covers up to 92 days (one quarter) per call, up from 31, and takes `group_by: "month"` (Pacific Time calendar months, `YYYY-MM`). The whole range is fetched and merged on the server, so totals and the top N cover the full quarter. Dates are still fetched 4 at a time; when the client sends a progress token, the tool reports each fetched date as an MCP progress notification, so a long report doesn't look hung. The `sales-report` prompt's `days` now goes up to 92. (#145)
 
 ### Changed
