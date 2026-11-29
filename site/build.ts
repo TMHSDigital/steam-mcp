@@ -274,7 +274,7 @@ const CLIENTS: { id: string; label: string; code: string; note: string }[] = [
     id: "claude-desktop",
     label: "Claude Desktop",
     code: QUICK_JSON,
-    note: "Add to <code>claude_desktop_config.json</code> (Settings, Developer, Edit Config), then restart Claude Desktop.",
+    note: `Easiest: download <a href="${REPO_URL}/releases/latest/download/steam-mcp.mcpb"><code>steam-mcp.mcpb</code></a> from the latest release and open it. Claude Desktop asks for the optional keys and keeps them in the OS keychain. Or add this JSON to <code>claude_desktop_config.json</code> (Settings, Developer, Edit Config) and restart.`,
   },
   {
     id: "vscode",
@@ -299,12 +299,22 @@ const CLIENTS: { id: string; label: string; code: string; note: string }[] = [
 /** Environment variables shown in the configuration table. Each must exist in .env.example. */
 export const CONFIG_VARS: [string, string, string][] = [
   ["STEAM_API_KEY", "unset", "Steam Web API key. Leaderboard, partner, and write tools need a publisher key with the server's IP allowlisted."],
-  ["STEAM_FINANCIAL_API_KEY", "STEAM_API_KEY", "Financial API Group key for the two sales tools."],
-  ["STEAM_MCP_TOOLSETS", "all but mutations", "Comma-separated toolsets to load, or <code>all</code>."],
-  ["STEAM_MCP_READ_ONLY", "unset", "<code>1</code> removes <code>mutations</code> even if it is listed."],
+  ["STEAM_FINANCIAL_API_KEY", "STEAM_API_KEY", "Financial API Group key for the sales and wishlist tools."],
+  ["STEAM_MCP_TOOLSETS", "all but mutations and deploy", "Comma-separated toolsets to load, or <code>all</code>."],
+  ["STEAM_MCP_READ_ONLY", "unset", "<code>1</code> removes <code>mutations</code> and <code>deploy</code> even if they are listed."],
   ["STEAM_MCP_CACHE_TTL", "per endpoint", "<code>0</code> turns off the in-memory cache. Any other number of seconds replaces every TTL."],
   ["STEAM_MCP_DEBUG", "unset", "<code>1</code> logs each Steam request (host, path, query keys, status, latency) to stderr. Never logs values."],
   ["STEAM_MCP_TRANSPORT", "stdio", "<code>stdio</code> or <code>http</code>, same as <code>--transport</code>."],
+];
+
+/** "What you can do" rows on the home page, mirroring the README table. */
+const USES: [string, string, string, string][] = [
+  ["Getting ready to launch", "Check every image in ./marketing against Steam's store art sizes and tell me which slots are missing.", "steam_validateStoreAssetDir", "none"],
+  ["Sizing up the market", "Top-selling Roguelike Deckbuilder + Cozy games: how do they compare on price and reviews?", "steam_browseByTag", "none"],
+  ["Running a live game", "Summarize this week's negative reviews and group them by theme.", "steam_getReviews", "none"],
+  ["Shipping builds", "Generate SteamPipe build files for ./build and lint them before I upload.", "steam_generateBuildConfig", "local"],
+  ["Watching the business", "How did wishlists move the week after our Next Fest demo?", "steam_getWishlistReport", "financial"],
+  ["Supporting players", "Check these 40 reporters' profiles and bans in one go.", "steam_getPlayerBans", "key"],
 ];
 
 function keyMap(tools: SiteTool[]): string {
@@ -374,6 +384,11 @@ function renderHome(tools: SiteTool[]): string {
   ).join("\n        ");
 
   const writes = tools.filter((t) => t.kind === "write").length;
+  const known = new Set(tools.map((t) => t.name));
+  const useRows = USES.map(([who, ask, tool, key]) => {
+    if (!known.has(tool)) throw new Error(`USES names ${tool}, which is not registered`);
+    return `<tr><th scope="row">${esc(who)}<a class="chip k-${key}" href="tools.html#${tool}" title="${esc(KEY_LABELS[key as KeyNeed])}">${esc(short(tool))}</a></th><td>"${esc(ask)}"</td></tr>`;
+  }).join("\n        ");
 
   return `${pageHead({
     title: `Steam MCP Server: ${total} Steam tools for your coding agent`,
@@ -386,7 +401,7 @@ ${nav("home")}
 <main id="main">
   <section class="wrap hero">
     <h1>${total} Steam tools for your coding agent</h1>
-    <p class="lede">Store data, player counts, reviews, regional prices, achievements, Workshop, leaderboards, and sales, as MCP tools for Cursor, Claude Code, VS Code, and any other MCP client. ${keyless} of them work with no API key.</p>
+    <p class="lede">Store data, player counts, reviews, regional prices, achievements, Workshop, leaderboards, sales, wishlists, and SteamPipe builds, as MCP tools for Cursor, Claude Code, Claude Desktop, VS Code, and any other MCP client. ${keyless} of them work with no API key.</p>
     <div class="cta">
       <div class="npx">${codeBlock("npx -y @tmhs/steam-mcp", "install command")}</div>
       <a class="btn" href="#setup">Set it up</a>
@@ -412,6 +427,19 @@ ${nav("home")}
     </ol>
   </section>
 
+  <section class="wrap band" id="uses" aria-labelledby="uses-h">
+    <h2 id="uses-h">What you can do</h2>
+    <p class="lede">From the first capsule to the hundredth patch. Ask in plain words; the agent picks the tools.</p>
+    <div class="table uses">
+      <table>
+        <thead><tr><th scope="col">If you are</th><th scope="col">Ask your agent</th></tr></thead>
+        <tbody>
+        ${useRows}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
   <section class="wrap band" id="setup" aria-labelledby="setup-h">
     <h2 id="setup-h">Setup</h2>
     <p class="lede">Requires Node.js 22 or later. Nothing to clone or build: your client starts the server with <code>npx</code>. Registry-aware clients can also find it in the <a href="https://registry.modelcontextprotocol.io/v0/servers?search=io.github.TMHSDigital/steam-mcp">official MCP Registry</a> as <code>io.github.TMHSDigital/steam-mcp</code>.</p>
@@ -426,8 +454,8 @@ ${nav("home")}
       <ul>
         <li><span class="sw k-none" aria-hidden="true"></span><strong>None</strong> for store lookups, search, player counts, prices, reviews, news, Deck status, and art checks. Leave <code>STEAM_API_KEY</code> out.</li>
         <li><span class="sw k-key" aria-hidden="true"></span><strong>A free Steam Web API key</strong> from <a href="https://steamcommunity.com/dev/apikey">steamcommunity.com/dev/apikey</a> for profiles, libraries, player achievements, Workshop search, and bans.</li>
-        <li><span class="sw k-publisher" aria-hidden="true"></span><strong>A publisher key</strong> from Steamworks, with the server's IP allowlisted, for leaderboards, betas, builds, ownership, inventory, and every write tool.</li>
-        <li><span class="sw k-financial" aria-hidden="true"></span><strong>A Financial API Group key</strong> for sales reports. Set it as <code>STEAM_FINANCIAL_API_KEY</code>.</li>
+        <li><span class="sw k-publisher" aria-hidden="true"></span><strong>A publisher key</strong> from Steamworks, with the server's IP allowlisted, for leaderboards, betas, builds, ownership, inventory, and the Partner API write tools.</li>
+        <li><span class="sw k-financial" aria-hidden="true"></span><strong>A Financial API Group key</strong> for sales and wishlist reports. Set it as <code>STEAM_FINANCIAL_API_KEY</code>.</li>
       </ul>
       <p>The server reads keys from its own environment only. It does not load a <code>.env</code> file.</p>
     </div>
@@ -457,7 +485,7 @@ ${nav("home")}
 }`, "confirmed call")}
       </figure>
     </div>
-    <p>Write tools take a literal Steam64 ID, never a vanity name, so a lookup mistake cannot redirect a change. Reviews, Workshop text, and news come back labeled as third-party content, for the agent to summarize rather than follow. See <a href="${REPO_URL}/blob/main/SECURITY.md">SECURITY.md</a> to report a vulnerability.</p>
+    <p>Write tools take a literal Steam64 ID, never a vanity name, so a lookup mistake cannot redirect a change. SteamPipe deploys have extra gates: they also need <code>STEAM_MCP_ENABLE_DEPLOY=1</code>, never load over HTTP, never touch the default branch, and refuse live runs from an agent session unless the operator allows it. Reviews, Workshop text, and news come back labeled as third-party content, for the agent to summarize rather than follow. See <a href="${REPO_URL}/blob/main/SECURITY.md">SECURITY.md</a> to report a vulnerability.</p>
   </section>
 
   <section class="wrap band ref ref-first" id="toolsets" aria-labelledby="toolsets-h">

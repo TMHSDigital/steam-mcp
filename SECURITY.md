@@ -19,6 +19,19 @@ Use GitHub private vulnerability reporting for this repository:
 
 Do not file a public issue, discussion, or pull request that includes exploit details for an undisclosed vulnerability.
 
+## Scope
+
+The design is described under [Safety](README.md#safety) in the README. Reports we especially want:
+
+- A way to make a write tool send without `dry_run: false` and `confirm: true`.
+- A way to load the `mutations` or `deploy` toolsets, or run a live deploy, past their gates (toolset selection, `STEAM_MCP_READ_ONLY`, `STEAM_MCP_ENABLE_DEPLOY`, the agent-session check, the default-branch refusal, or the HTTP-mode restrictions).
+- Bypasses of the HTTP transport's bearer token or Host/Origin check.
+- Local file reads or writes outside what a tool documents, or past the path guard.
+- An API key, cookie, or other secret reaching tool output, logs, or error text.
+- Third-party text (reviews, Workshop items, news) that gets a write sent without the user's confirmation.
+
+Out of scope: the behavior of Valve's own APIs, settings an operator turns on explicitly and that are documented as risky (for example `STEAM_MCP_ALLOW_AGENT_DEPLOY=1` or `STEAM_MCP_ALLOWED_HOSTS=*`), and the Steamworks terms risk of the opt-in Partner-admin process, which is documented in the README.
+
 ## Response window
 
 We aim to acknowledge reports within 5 business days. We will keep the reporter updated as we reproduce, patch, and publish.

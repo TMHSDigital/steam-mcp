@@ -95,6 +95,10 @@ h1 { font-size: 64px; line-height: 1; font-weight: 700; font-stretch: 76%; lette
 .chip { display: block; margin: 3px 0; padding: 5px 8px 5px 10px; border-left: 3px solid var(--k); background: var(--deep); border-radius: 0 3px 3px 0; color: var(--ink); text-decoration: none; font: 400 12px/1.4 var(--mono); white-space: nowrap; }
 .chip:hover { background: var(--raise); color: #fff; }
 .offnote { margin-top: 8px; font-size: 13px; color: var(--warn); }
+.uses th .chip { display: table; margin-top: 8px; }
+.uses table { table-layout: fixed; }
+.uses thead th:first-child { width: 34%; }
+.uses tbody th { white-space: normal; }
 
 /* sections */
 .band { border-top: 1px solid var(--rule); padding-top: 56px; padding-bottom: 56px; }
