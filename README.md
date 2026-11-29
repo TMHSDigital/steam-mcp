@@ -272,7 +272,7 @@ Ready-made workflows that most clients show as slash commands. Each one tells th
 | `competitor-snapshot` | `appids` (comma-separated) | store | Side-by-side price, reviews, live players, genres, and recent news |
 | `achievement-health` | `appid` | store, publisher | Achievements that look unobtainable (<0.1%), trivial (>90%), or badly described |
 | `review-digest` | `appid`, optional `language`, `since` | store | Positive and negative review themes with counts and quotes |
-| `sales-report` | `appid`, optional `days` (default 7) | publisher (Financial API Group key) | Totals vs the previous period, top gaining and losing countries, best and worst day |
+| `sales-report` | `appid`, optional `days` (default 7, max 92) | publisher (Financial API Group key) | Totals vs the previous period, top gaining and losing countries, best and worst day |
 | `regional-price-audit` | `appid` | store | Regional prices in USD, with outliers flagged |
 | `player-support` | `player` (ID, URL, or vanity name), `appid` | community, publisher (publisher key) | Support card: account age, visibility, bans, ownership and purchase details, achievement progress |
 | `workshop-health` | `appid` | community | Trending vs top-rated Workshop items, stale top items, common tags |
@@ -342,7 +342,7 @@ These require `STEAM_API_KEY` to be set:
 | `steam_getAppBuilds` | Recent build history with descriptions and upload times. Needs a publisher key. |
 | `steam_checkAppOwnership` | Whether a player owns your app, permanently or via Family Sharing, and since when. Needs a publisher key. |
 | `steam_getInventory` | A player's Steam Inventory items for your app. Needs a publisher key with Economy permissions. |
-| `steam_getSalesSummary` | Units and USD revenue for up to 31 days, grouped by country, day, app, package, or platform, optionally compared with the previous period (`compare_previous`); JSON or CSV, typed output. Needs a Financial API Group key (`STEAM_FINANCIAL_API_KEY`). |
+| `steam_getSalesSummary` | Units and USD revenue for up to 92 days (one quarter), grouped by country, day, month, app, package, or platform, optionally compared with the previous period (`compare_previous`); JSON or CSV, typed output. Needs a Financial API Group key (`STEAM_FINANCIAL_API_KEY`). |
 | `steam_getChangedSalesDates` | Dates whose sales data changed since a highwatermark, for incremental sync. Needs a Financial API Group key. |
 
 </details>

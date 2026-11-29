@@ -341,10 +341,89 @@ describe("steam_getSalesSummary", () => {
     });
   });
 
-  it("refuses ranges over 31 days and reversed ranges", async () => {
+  it("refuses ranges over 92 days and reversed ranges", async () => {
     vi.stubGlobal("fetch", vi.fn());
-    expect((await sales({ start_date: "2026-01-01", end_date: "2026-03-01" })).isError).toBe(true);
+    // 2026-01-01..2026-04-03 is 93 days.
+    const tooLong = await sales({ start_date: "2026-01-01", end_date: "2026-04-03" });
+    expect(tooLong.isError).toBe(true);
+    expect(tooLong.content[0].text).toContain("At most 92 days");
     expect((await sales({ start_date: "2026-03-01", end_date: "2026-01-01" })).isError).toBe(true);
+  });
+
+  describe("quarter ranges and month grouping (#145)", () => {
+    const sale = (n: number, country = "US") => ({ appid: 620, country_code: country, net_units_sold: n, net_sales_usd: `${n}.00` });
+
+    it("accepts a 92-day quarter and returns one top N over the whole range", async () => {
+      // DE sells most in one month, US most over the quarter: the quarter's top 1 must be US.
+      const byDate: Record<string, unknown[]> = {
+        "2026-07-01": [sale(30, "DE")],
+        "2026-07-02": [sale(10, "US")],
+        "2026-08-15": [sale(15, "US")],
+        "2026-09-30": [sale(20, "US")],
+      };
+      const fetchMock = vi.fn(async (url: string) => page(byDate[new URL(url).searchParams.get("date")!] ?? [], "0"));
+      vi.stubGlobal("fetch", fetchMock);
+
+      const result = await sales({ start_date: "2026-07-01", end_date: "2026-09-30", top: 1 });
+      expect(result.isError).toBeUndefined();
+      const body = JSON.parse(result.content[0].text);
+      expect(fetchMock).toHaveBeenCalledTimes(92);
+      expect(body.group_count).toBe(2);
+      expect(body.groups).toEqual([expect.objectContaining({ country: "US", net_sales_usd: 45 })]);
+      expect(body.totals).toMatchObject({ net_units_sold: 75, net_sales_usd: 75 });
+    });
+
+    it("buckets by Pacific Time month and compares with the previous period", async () => {
+      const byDate: Record<string, unknown[]> = {
+        "2026-07-31": [sale(1)],
+        "2026-08-01": [sale(2)],
+        "2026-08-31": [sale(4)],
+        "2026-09-01": [sale(8)],
+        // Previous period of 2026-07-31..2026-09-01 (33 days) is 2026-06-28..2026-07-30.
+        "2026-06-28": [sale(16)],
+      };
+      vi.stubGlobal("fetch", vi.fn(async (url: string) => page(byDate[new URL(url).searchParams.get("date")!] ?? [], "0")));
+
+      const body = JSON.parse(
+        (await sales({ start_date: "2026-07-31", end_date: "2026-09-01", group_by: "month", compare_previous: true }))
+          .content[0].text,
+      );
+      expect(body.group_by).toBe("month");
+      const byMonth = Object.fromEntries(body.groups.map((g: Record<string, unknown>) => [g.month, g]));
+      expect(Object.keys(byMonth).sort()).toEqual(["2026-07", "2026-08", "2026-09"]);
+      expect(byMonth["2026-07"]).toMatchObject({ net_units_sold: 1, previous_net_units_sold: 16 });
+      expect(byMonth["2026-08"]).toMatchObject({ net_units_sold: 6, previous_net_units_sold: 0 });
+      expect(byMonth["2026-09"]).toMatchObject({ net_units_sold: 8 });
+    });
+
+    it("sends a progress notification per date when the client asks for progress", async () => {
+      vi.stubGlobal("fetch", vi.fn(async () => page([], "0")));
+      const sendNotification = vi.fn().mockResolvedValue(undefined);
+      const handler = sales as unknown as (args: unknown, extra: unknown) => Promise<{ isError?: boolean }>;
+      const result = await handler(
+        { start_date: "2026-07-01", end_date: "2026-07-03" },
+        { _meta: { progressToken: "tok" }, sendNotification },
+      );
+      expect(result.isError).toBeUndefined();
+      expect(sendNotification).toHaveBeenCalledTimes(3);
+      expect(sendNotification.mock.calls.map((c) => c[0].params.progress)).toEqual([1, 2, 3]);
+      expect(sendNotification.mock.calls[2][0]).toMatchObject({
+        method: "notifications/progress",
+        params: { progressToken: "tok", total: 3 },
+      });
+    });
+
+    it("keeps going when a progress notification fails, and sends none without a token", async () => {
+      vi.stubGlobal("fetch", vi.fn(async () => page([sale(1)], "0")));
+      const failing = vi.fn().mockRejectedValue(new Error("closed"));
+      const handler = sales as unknown as (args: unknown, extra: unknown) => Promise<{ isError?: boolean; content: Array<{ text: string }> }>;
+      const ok = await handler({ start_date: "2026-07-01", end_date: "2026-07-02" }, { _meta: { progressToken: 1 }, sendNotification: failing });
+      expect(JSON.parse(ok.content[0].text).totals.net_units_sold).toBe(2);
+
+      const silent = vi.fn();
+      await handler({ start_date: "2026-07-01" }, { sendNotification: silent });
+      expect(silent).not.toHaveBeenCalled();
+    });
   });
 
   it("falls back to STEAM_API_KEY and explains a missing key", async () => {

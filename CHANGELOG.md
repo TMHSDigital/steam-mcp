@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `steam_getSalesSummary` covers up to 92 days (one quarter) per call, up from 31, and takes `group_by: "month"` (Pacific Time calendar months, `YYYY-MM`). The whole range is fetched and merged on the server, so totals and the top N cover the full quarter. Dates are still fetched 4 at a time; when the client sends a progress token, the tool reports each fetched date as an MCP progress notification, so a long report doesn't look hung. The `sales-report` prompt's `days` now goes up to 92. (#145)
+
 ### Changed
 
 - Docs brought up to date with 0.11.0: the README lists the two user-tag endpoints (32 endpoints), the MCP Registry listing, the `player-support` prompt and batch player lookups, and the newer options on `steam_getNewsForApp`, `steam_getLeaderboardEntries`, and `steam_getSalesSummary`. A new "Typed output" section names the tools that return `structuredContent`, and the site's tool reference marks them. `docs-drift.test.ts` now fails when the README endpoint table, its count, the per-section tool counts, the Typed output list, or the prompts table fall behind the code.

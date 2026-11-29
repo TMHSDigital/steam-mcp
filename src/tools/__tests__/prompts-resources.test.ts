@@ -112,7 +112,8 @@ describe("prompts", () => {
     expect(text).toContain(`start_date "${start}", end_date "${end}"`);
     expect(text).toContain("compare_previous true");
     expect(text).toContain("truncated_dates");
-    expect(z.object(prompts.get("sales-report")!.argsSchema).safeParse({ appid: "620", days: "32" }).success).toBe(false);
+    expect(z.object(prompts.get("sales-report")!.argsSchema).safeParse({ appid: "620", days: "93" }).success).toBe(false);
+    expect(z.object(prompts.get("sales-report")!.argsSchema).safeParse({ appid: "620", days: "92" }).success).toBe(true);
     expect(promptsFor(toolNamesFor(["store"])).has("sales-report")).toBe(false);
   });
 

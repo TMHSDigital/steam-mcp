@@ -1,5 +1,7 @@
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { RequestHandlerExtra } from "@modelcontextprotocol/sdk/shared/protocol.js";
+import type { ServerNotification, ServerRequest } from "@modelcontextprotocol/sdk/types.js";
 import { steamPartnerUrl, steamFetch, financialErrorResponse, errorResponse } from "../utils/steam-api.js";
 import { READ_ONLY } from "../utils/annotations.js";
 import { mapPool } from "../utils/pool.js";
@@ -17,7 +19,8 @@ export function financialKey(): string {
   return key;
 }
 
-const MAX_DAYS = 31;
+/** One quarter. The whole range is fetched and merged here, so totals and top N cover all of it (#145). */
+const MAX_DAYS = 92;
 const MAX_PAGES_PER_DATE = 50;
 /** Dates fetched at once. Each date's max_id pages stay serial; this fits the partner host's bucket (burst 10, 5/s). */
 const MAX_CONCURRENT_DATES = 4;
@@ -36,19 +39,19 @@ const date = z
 
 const inputSchema = {
   start_date: date,
-  end_date: date.optional().describe("Last date, inclusive (default: start_date). The range, both ends included, is at most 31 days."),
+  end_date: date.optional().describe("Last date, inclusive (default: start_date). The range, both ends included, is at most 92 days (one quarter)."),
   appid: z.number().int().positive().optional().describe("Only count sales of this app (matches appid or primary_appid)"),
   group_by: z
-    .enum(["country", "day", "app", "package", "platform"])
+    .enum(["country", "day", "month", "app", "package", "platform"])
     .optional()
-    .describe("How to group the totals (default: country)"),
+    .describe("How to group the totals (default: country). month buckets by Pacific Time calendar month (YYYY-MM)."),
   top: z.number().int().min(1).max(500).optional().describe("Return the top N groups by net revenue (default: 25)"),
   format: z.enum(["json", "csv"]).optional().describe("json (default) or csv for spreadsheets"),
   compare_previous: z
     .boolean()
     .optional()
     .describe(
-      "Also total the same-length period ending the day before start_date, and add previous_*, delta_*, and delta_pct to each group and to totals (default: false). Doubles the number of requests. With group_by day, each day is compared with the day the same distance into the previous period.",
+      "Also total the same-length period ending the day before start_date, and add previous_*, delta_*, and delta_pct to each group and to totals (default: false). Doubles the number of requests. With group_by day or month, each day is compared with the day the same distance into the previous period.",
     ),
 };
 
@@ -66,7 +69,7 @@ const outputSchema = {
   previous_end_date: z.string().optional(),
   timezone: z.string(),
   appid: z.number().int().optional(),
-  group_by: z.enum(["country", "day", "app", "package", "platform"]),
+  group_by: z.enum(["country", "day", "month", "app", "package", "platform"]),
   rows_counted: z.number().int(),
   truncated_dates: z.array(z.string()).optional().describe("Dates cut off at the page limit; totals leave out the rest"),
   warning: z.string().optional(),
@@ -180,7 +183,7 @@ function toCsv(rows: Array<Record<string, unknown>>): string {
   return [cols.join(","), ...rows.map((r) => cols.map((c) => esc(r[c])).join(","))].join("\n");
 }
 
-type GroupBy = "country" | "day" | "app" | "package" | "platform";
+type GroupBy = "country" | "day" | "month" | "app" | "package" | "platform";
 
 /** Every sales figure, in output order. The one list the rest derive from (#116). */
 const METRICS = [
@@ -260,6 +263,8 @@ function totalWindow(
       const groupKey = {
         country: row.country_code ?? "unknown",
         day: dayLabel(day),
+        // Dates are already Pacific Time financial days, so the month is the date's YYYY-MM.
+        month: dayLabel(day).slice(0, 7),
         app: String(row.appid ?? row.primary_appid ?? "unknown"),
         package: String(row.packageid ?? "unknown"),
         platform: row.platform ?? "unknown",
@@ -294,18 +299,43 @@ function sumGroups(groups: Iterable<Group>): Metrics {
   return sum;
 }
 
+type Extra = RequestHandlerExtra<ServerRequest, ServerNotification>;
+
+/**
+ * A callback that reports one more date fetched, as an MCP progress
+ * notification, when the client sent a progressToken. A 92-day comparison is
+ * 184 dates of paged calls, so long calls should not look hung (#145).
+ * A failed notification never fails the report.
+ */
+export function progressReporter(extra: Extra | undefined, total: number): () => Promise<void> {
+  const token = extra?._meta?.progressToken;
+  let done = 0;
+  return async () => {
+    done++;
+    if (token === undefined || !extra) return;
+    try {
+      await extra.sendNotification({
+        method: "notifications/progress",
+        params: { progressToken: token, progress: done, total, message: `Fetched ${done} of ${total} dates` },
+      });
+    } catch {
+      // Progress is best effort.
+    }
+  };
+}
+
 export function register(server: McpServer): void {
   server.registerTool(
     "steam_getSalesSummary",
     {
       title: "Get Sales Summary",
       description:
-        "Summarize your Steam sales for a date range (up to 31 days): units sold, returned, and activated, and gross and net revenue in USD, grouped by country, day, app, package, or platform, optionally compared with the previous period of the same length. Reads IPartnerFinancialsService with a Financial API Group key (STEAM_FINANCIAL_API_KEY, or STEAM_API_KEY), server IP allowlisted.",
+        "Summarize your Steam sales for a date range (up to 92 days, one quarter): units sold, returned, and activated, and gross and net revenue in USD, grouped by country, day, month, app, package, or platform, optionally compared with the previous period of the same length. Reads IPartnerFinancialsService with a Financial API Group key (STEAM_FINANCIAL_API_KEY, or STEAM_API_KEY), server IP allowlisted.",
       inputSchema,
       outputSchema,
       annotations: READ_ONLY,
     },
-    async ({ start_date, end_date, appid, group_by, top, format, compare_previous }) => {
+    async ({ start_date, end_date, appid, group_by, top, format, compare_previous }, extra?: Extra) => {
       try {
         const end = end_date ?? start_date;
         const days = [...dates(start_date, end)];
@@ -322,7 +352,12 @@ export function register(server: McpServer): void {
         const previousDays = days.map((d) => addDays(d, -days.length));
         // Both windows' dates share one pool (#111).
         const toFetch = compare_previous ? [...days, ...previousDays] : days;
-        const fetched = await mapPool(toFetch, MAX_CONCURRENT_DATES, (day) => salesForDate(key, day));
+        const progress = progressReporter(extra, toFetch.length);
+        const fetched = await mapPool(toFetch, MAX_CONCURRENT_DATES, async (day) => {
+          const result = await salesForDate(key, day);
+          await progress();
+          return result;
+        });
         const sales = new Map(toFetch.map((day, i) => [day, fetched[i]]));
 
         const current = totalWindow(days, sales, appid, groupBy, names);
