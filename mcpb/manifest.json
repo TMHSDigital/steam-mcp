@@ -57,7 +57,7 @@
     "toolsets": {
       "type": "string",
       "title": "Toolsets",
-      "description": "Optional. Comma-separated toolsets to load (store, community, publisher, mutations, sdk, assets, build) or all. Empty loads everything except live writes.",
+      "description": "Optional. Comma-separated toolsets to load (store, community, publisher, mutations, sdk, assets, build, deploy) or all. Empty loads everything except live writes.",
       "required": false
     }
   }

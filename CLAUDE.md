@@ -4,7 +4,7 @@
 
 ## What is this?
 
-An MCP (Model Context Protocol) server that exposes Steam Web API endpoints as structured tools for AI-powered IDEs. It is the companion server for the [Steam Developer Tools](https://github.com/TMHSDigital/Steam-Cursor-Plugin) Cursor plugin, which provides 30 skills and 9 rules for Steam/Steamworks development. The server provides 43 tools: 36 read-only, 5 write (Partner API mutations gated by confirm/dry-run), and 2 SDK code-example generators.
+An MCP (Model Context Protocol) server that exposes Steam Web API endpoints as structured tools for AI-powered IDEs. It is the companion server for the [Steam Developer Tools](https://github.com/TMHSDigital/Steam-Cursor-Plugin) Cursor plugin, which provides 30 skills and 9 rules for Steam/Steamworks development. The server provides 45 tools: 36 read-only, 7 write (Partner API mutations and SteamPipe deploys, gated by confirm/dry-run), and 2 SDK code-example generators.
 
 The plugin's skills reference these MCP tools to fetch live data from Steam - player stats, store info, workshop items, leaderboards, and more.
 
@@ -37,6 +37,8 @@ src/
     vdf.ts               KeyValues (VDF) reader and writer; quoted strings take no escapes (SteamPipe paths)
     generate.ts          app_build/depot_build generation, exclusion presets, file-mapping preview
     validate.ts          Lint codes for existing build files
+    steamcmd.ts          Render ${NAME} IDs into temp copies, pre-upload gates, steamcmd runner and log parser
+    deploy.ts            Deploy gating: STEAM_MCP_ENABLE_DEPLOY, agent markers, protected branches, branch lookup
   utils/
     steam-api.ts         Shared fetch wrapper, URL builders, API key helper, error formatting
     cache.ts             Response cache TTLs and the per-endpoint rate-limit token buckets
@@ -63,7 +65,7 @@ docs/                    GitHub Pages site (generated HTML + hand-written styles
 
 **Key patterns:**
 
-- Each tool is a self-contained module that exports `register(server: McpServer)` and calls `server.registerTool()` (never the deprecated `server.tool()`). Add new tools to a toolset in `src/tools/index.ts` (live mutations go in `mutations`, which is off by default).
+- Each tool is a self-contained module that exports `register(server: McpServer)` and calls `server.registerTool()` (never the deprecated `server.tool()`). Add new tools to a toolset in `src/tools/index.ts` (live mutations go in `mutations`, which is off by default; SteamPipe uploads go in `deploy`, which also needs `STEAM_MCP_ENABLE_DEPLOY=1`).
 - Every tool declares `annotations` from `src/utils/annotations.ts`. Confirm-gated writes use `LIVE_WRITE` or `LIVE_WRITE_IDEMPOTENT`; `annotations.test.ts` enforces this.
 - `steam-api.ts` provides `steamFetch()` which handles timeouts (15s via AbortController with `TimeoutError`), HTTP error detection (429 rate limits and transient 502/503/504 with up to 2 retries and exponential backoff, other 5xx unavailable), and JSON parsing. Public GETs are cached briefly (`cache.ts` TTLs, identical concurrent GETs share one request), and every request first takes a token from its endpoint's rate-limit bucket.
 - `errorResponse()` formats errors as MCP-compatible `{ isError: true }` responses.
@@ -126,8 +128,12 @@ No-auth tools can be tested without setting `STEAM_API_KEY`.
 | `STEAM_MCP_ALLOWED_HOSTS` | HTTP only | Comma-separated Host/Origin values to accept (default `localhost,127.0.0.1,[::1]`; `*` disables the check). DNS-rebinding guard, not access control. |
 | `STEAM_MCP_HTTP_ALLOW_WRITES` | HTTP only | `1` lets the `mutations` toolset load in HTTP mode. |
 | `STEAM_MCP_HTTP_ALLOW_ASSETS` | HTTP only | `1` lets the `assets` and `build` toolsets (local file access) load in HTTP mode. |
-| `STEAM_MCP_TOOLSETS` | No | Comma-separated toolsets to load (`store`, `community`, `publisher`, `mutations`, `sdk`, `assets`, `build`) or `all`. Default: all except `mutations`. |
-| `STEAM_MCP_READ_ONLY` | No | `1` removes the `mutations` toolset even if listed. |
+| `STEAM_MCP_TOOLSETS` | No | Comma-separated toolsets to load (`store`, `community`, `publisher`, `mutations`, `sdk`, `assets`, `build`, `deploy`) or `all`. Default: all except `mutations` and `deploy`. |
+| `STEAM_MCP_READ_ONLY` | No | `1` removes the `mutations` and `deploy` toolsets even if listed. |
+| `STEAM_MCP_ENABLE_DEPLOY` | For deploy | `1` lets the `deploy` toolset load when listed. Never loads over HTTP. |
+| `STEAM_MCP_ALLOW_AGENT_DEPLOY` | No | `1` allows live deploys when an agent session marker (e.g. `CLAUDECODE`) is set. |
+| `STEAM_BUILD_ACCOUNT` | For uploads | steamcmd account name (never a password); the login must be cached. |
+| `STEAMCMD_PATH` | No | steamcmd executable (default `steamcmd` on PATH). |
 | `STEAM_MCP_CACHE_TTL` | No | Unset: per-endpoint TTLs for public GETs (30s player count to 1h schema). `0` disables caching. Any other number of seconds replaces every TTL. |
 | `STEAM_MCP_DEBUG` | No | `1` logs each Steam request (host, path, query keys, status, attempt, latency) to stderr and MCP logging. Never logs values. |
 | `STEAM_PARTNER_ADMIN` | Partner process only | Must be `1` to start `src/partner/index.ts`. Ignored by the default bin. |

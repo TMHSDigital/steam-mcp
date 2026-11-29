@@ -166,9 +166,10 @@ const TOOLSET_BLURBS: Record<ToolsetName, string> = {
   sdk: "C++, C#, and GDScript for lobbies and Workshop uploads, which need the Steamworks SDK.",
   assets: "Check capsule, hero, logo, and icon art against Valve's sizes before you upload.",
   build: "Generate and lint SteamPipe app and depot build files, with a preview of what ships.",
+  deploy: "Run steamcmd uploads and set builds live on beta branches. Off unless the operator enables it; never the default branch.",
 };
 
-const TOOLSET_ORDER: ToolsetName[] = ["store", "community", "publisher", "assets", "build", "sdk", "mutations"];
+const TOOLSET_ORDER: ToolsetName[] = ["store", "community", "publisher", "assets", "build", "sdk", "mutations", "deploy"];
 
 /** Site path prefix on GitHub Pages, for pages served at arbitrary URLs (404). */
 const BASE_PATH = new URL(SITE_URL).pathname;

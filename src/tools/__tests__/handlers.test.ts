@@ -42,6 +42,20 @@ const pngPath = (() => {
   return path;
 })();
 
+const NL = String.fromCharCode(10);
+const appBuildPath = (() => {
+  const dir = tempDir("steam-handlers-build-");
+  writeFileSync(
+    join(dir, "app_build_480.vdf"),
+    ['"AppBuild"', "{", '"AppID" "480"', '"ContentRoot" "content"', '"Preview" "1"', '"SetLive" ""', '"Depots"', "{", '"481" "depot_build_481.vdf"', "}", "}", ""].join(NL),
+  );
+  writeFileSync(
+    join(dir, "depot_build_481.vdf"),
+    ['"DepotBuildConfig"', "{", '"DepotID" "481"', '"FileMapping"', "{", '"LocalPath" "*"', '"DepotPath" "."', '"recursive" "1"', "}", "}", ""].join(NL),
+  );
+  return join(dir, "app_build_480.vdf");
+})();
+
 const CASES: Record<string, Case> = {
   steam_getAppDetails: {
     args: { appid: 440 },
@@ -124,6 +138,16 @@ const CASES: Record<string, Case> = {
   steam_updateWorkshopItem: {
     args: { publishedfileid: "1", appid: 480, title: "New" },
     expect: ['"dry_run": true'],
+    noFetch: true,
+  },
+  steam_runSteamPipeUpload: {
+    args: { app_build_path: appBuildPath },
+    expect: ['"dry_run": true', "+run_app_build"],
+    noFetch: true,
+  },
+  steam_setAppBuildLive: {
+    args: { appid: 480, buildid: 123, branch: "development" },
+    expect: ['"dry_run": true', "SetAppBuildLive"],
     noFetch: true,
   },
   steam_setAchievement: {

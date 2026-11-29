@@ -30,7 +30,7 @@
         },
         {
           "name": "STEAM_MCP_TOOLSETS",
-          "description": "Comma-separated toolsets to load (store, community, publisher, mutations, sdk, assets, build) or all.",
+          "description": "Comma-separated toolsets to load (store, community, publisher, mutations, sdk, assets, build, deploy) or all.",
           "isRequired": false
         }
       ]

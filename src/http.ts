@@ -48,8 +48,14 @@ export function httpToolsets(
       notices.push(`HTTP mode: ${local} toolset (local file access) disabled. Set STEAM_MCP_HTTP_ALLOW_ASSETS=1 to enable it.`);
     }
   }
+  // deploy runs steamcmd on this machine: never over HTTP, whatever the env says (#60).
+  if (selected.includes("deploy")) {
+    notices.push("HTTP mode: deploy toolset is never loaded over HTTP. Run it over stdio.");
+  }
   const isLocal = (n: ToolsetName) => n === "assets" || n === "build";
-  const enabled = selected.filter((n) => (n !== "mutations" || allowWrites) && (!isLocal(n) || allowAssets));
+  const enabled = selected.filter(
+    (n) => n !== "deploy" && (n !== "mutations" || allowWrites) && (!isLocal(n) || allowAssets),
+  );
   return { enabled, notices };
 }
 

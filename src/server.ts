@@ -47,7 +47,7 @@ export function createServer(enabled: readonly ToolsetName[], transport: "stdio"
             how_to_enable:
               transport === "http"
                 ? "Set STEAM_MCP_TOOLSETS on the server. In HTTP mode, live-mutation tools also need STEAM_MCP_HTTP_ALLOW_WRITES=1 and the assets and build toolsets need STEAM_MCP_HTTP_ALLOW_ASSETS=1."
-                : "Set STEAM_MCP_TOOLSETS (comma-separated, or all) in the server env. Live-mutation tools are in the mutations toolset.",
+                : "Set STEAM_MCP_TOOLSETS (comma-separated, or all) in the server env. Live-mutation tools are in the mutations toolset. SteamPipe upload and set-live tools are in the deploy toolset, which also needs STEAM_MCP_ENABLE_DEPLOY=1.",
           }),
         },
       ],

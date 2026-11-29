@@ -16,32 +16,44 @@ describe("toolsets", () => {
     expect(all.sort()).toEqual([...registeredTools().keys()].sort());
   });
 
-  it("mutations holds exactly the confirm-gated tools", () => {
+  it("mutations and deploy hold exactly the confirm-gated tools", () => {
     const gated = [...registeredTools().values()]
       .filter((t) => "confirm" in t.inputSchema)
       .map((t) => t.name)
       .sort();
-    expect(namesFor(["mutations"]).sort()).toEqual(gated);
+    expect(namesFor(["mutations", "deploy"]).sort()).toEqual(gated);
   });
 
-  it("default excludes live-mutation tools", () => {
+  it("default excludes live-mutation and deploy tools", () => {
     const { enabled } = selectToolsets({});
     expect(enabled).not.toContain("mutations");
-    expect(enabled).toHaveLength(TOOLSET_NAMES.length - 1);
+    expect(enabled).not.toContain("deploy");
+    expect(enabled).toContain("build");
+    expect(enabled).toHaveLength(TOOLSET_NAMES.length - 2);
   });
 
   it("parses a list, ignores case and whitespace, and reports unknown names", () => {
     expect(selectToolsets({ STEAM_MCP_TOOLSETS: " Store, assets ,bogus" })).toEqual({
       enabled: ["store", "assets"],
       unknown: ["bogus"],
+      notices: [],
     });
   });
 
-  it("all enables everything, and READ_ONLY still removes mutations", () => {
-    expect(selectToolsets({ STEAM_MCP_TOOLSETS: "all" }).enabled).toEqual(TOOLSET_NAMES);
-    expect(
-      selectToolsets({ STEAM_MCP_TOOLSETS: "all", STEAM_MCP_READ_ONLY: "1" }).enabled,
-    ).not.toContain("mutations");
+  it("all enables everything but deploy unless STEAM_MCP_ENABLE_DEPLOY=1; READ_ONLY removes mutations and deploy", () => {
+    const all = selectToolsets({ STEAM_MCP_TOOLSETS: "all" });
+    expect(all.enabled).toEqual(TOOLSET_NAMES.filter((n) => n !== "deploy"));
+    expect(all.notices).toEqual([expect.stringContaining("STEAM_MCP_ENABLE_DEPLOY=1")]);
+    expect(selectToolsets({ STEAM_MCP_TOOLSETS: "all", STEAM_MCP_ENABLE_DEPLOY: "1" }).enabled).toEqual(TOOLSET_NAMES);
+    const readOnly = selectToolsets({ STEAM_MCP_TOOLSETS: "all", STEAM_MCP_READ_ONLY: "1", STEAM_MCP_ENABLE_DEPLOY: "1" }).enabled;
+    expect(readOnly).not.toContain("mutations");
+    expect(readOnly).not.toContain("deploy");
+  });
+
+  it("naming deploy is not enough on its own, and the env switch alone loads nothing (#60)", () => {
+    expect(selectToolsets({ STEAM_MCP_TOOLSETS: "deploy" }).enabled).toEqual([]);
+    expect(selectToolsets({ STEAM_MCP_TOOLSETS: "deploy", STEAM_MCP_ENABLE_DEPLOY: "true" }).enabled).toEqual(["deploy"]);
+    expect(selectToolsets({ STEAM_MCP_ENABLE_DEPLOY: "1" }).enabled).not.toContain("deploy");
   });
 
   it("trims and normalizes READ_ONLY values", () => {

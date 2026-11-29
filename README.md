@@ -12,14 +12,14 @@
   <a href="https://www.npmjs.com/package/@tmhs/steam-mcp"><img src="https://img.shields.io/npm/v/@tmhs/steam-mcp" alt="npm version"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-CC_BY--ND_4.0-lightgrey" alt="license: CC BY-ND 4.0"></a>
   <a href="https://github.com/TMHSDigital/Steam-MCP/actions/workflows/ci.yml"><img src="https://github.com/TMHSDigital/Steam-MCP/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://github.com/TMHSDigital/Steam-MCP#available-tools---43-total"><img src="https://img.shields.io/badge/MCP_tools-43-blue" alt="MCP tools"></a>
+  <a href="https://github.com/TMHSDigital/Steam-MCP#available-tools---45-total"><img src="https://img.shields.io/badge/MCP_tools-45-blue" alt="MCP tools"></a>
 </p>
 
 <p align="center"><a href="https://tmhsdigital.github.io/steam-mcp/">Website</a> - <a href="https://tmhsdigital.github.io/steam-mcp/tools.html">Tool reference</a> - <a href="CHANGELOG.md">Changelog</a></p>
 
 ---
 
-<p align="center"><strong>43 MCP tools</strong> - 36 read - 5 write - 2 SDK guides</p>
+<p align="center"><strong>45 MCP tools</strong> - 36 read - 7 write - 2 SDK guides</p>
 
 Works with Cursor, Claude Code, Claude Desktop, VS Code, Windsurf, and any other MCP client. It is also the live-data half of the [Steam Developer Tools](https://github.com/TMHSDigital/Steam-Cursor-Plugin) Cursor plugin.
 
@@ -163,8 +163,12 @@ Every setting is an environment variable. Put it in the `env` block of your clie
 |----------|---------|--------------|
 | `STEAM_API_KEY` | unset | Steam Web API key. Needed by about half the tools. Leaderboard, partner, and write tools need a publisher key with the server IP allowlisted. |
 | `STEAM_FINANCIAL_API_KEY` | `STEAM_API_KEY` | Financial API Group key for `steam_getSalesSummary`, `steam_getChangedSalesDates`, and `steam_getWishlistReport`. |
-| `STEAM_MCP_TOOLSETS` | all but `mutations` | Comma-separated toolsets to load (`store`, `community`, `publisher`, `mutations`, `sdk`, `assets`, `build`) or `all`. See [Toolsets](#toolsets). |
-| `STEAM_MCP_READ_ONLY` | unset | `1` removes `mutations` even if `STEAM_MCP_TOOLSETS` lists it. |
+| `STEAM_MCP_TOOLSETS` | all but `mutations` and `deploy` | Comma-separated toolsets to load (`store`, `community`, `publisher`, `mutations`, `sdk`, `assets`, `build`, `deploy`) or `all`. See [Toolsets](#toolsets). |
+| `STEAM_MCP_READ_ONLY` | unset | `1` removes `mutations` and `deploy` even if `STEAM_MCP_TOOLSETS` lists them. |
+| `STEAM_MCP_ENABLE_DEPLOY` | unset | `1` lets the `deploy` toolset (SteamPipe upload and set-live) load when `STEAM_MCP_TOOLSETS` names it. Never loads over HTTP. |
+| `STEAM_MCP_ALLOW_AGENT_DEPLOY` | unset | `1` allows live deploys when an agent session marker (such as `CLAUDECODE`) is set. Without it, a person runs live uploads from a terminal. |
+| `STEAM_BUILD_ACCOUNT` | unset | steamcmd account name for `steam_runSteamPipeUpload` (never a password; log in once so the login is cached). |
+| `STEAMCMD_PATH` | `steamcmd` | steamcmd executable. |
 | `STEAM_MCP_CACHE_TTL` | per endpoint | Unset: 30s for player counts up to 1h for schemas. `0` disables the cache. Any other number of seconds replaces every TTL. |
 | `STEAM_MCP_DEBUG` | unset | `1` logs each Steam request to stderr and MCP logging (see [Debugging](#debugging)). |
 | `STEAM_MCP_TRANSPORT` | `stdio` | `stdio` or `http`. Same as `--transport`. |
@@ -244,11 +248,11 @@ That combination is the only way a write tool sends a Partner API request.
 
 See [SECURITY.md](SECURITY.md) for supported versions and how to report a vulnerability.
 
-## Available Tools - 43 Total
+## Available Tools - 45 Total
 
 ### Toolsets
 
-Tools are grouped into toolsets so an agent only loads the ones you need. Set `STEAM_MCP_TOOLSETS` in the server's `env` to a comma-separated list, or `all`. By default every toolset except `mutations` is enabled, so **live-mutation tools are opt-in**. `STEAM_MCP_READ_ONLY=1` removes `mutations` even when it is listed.
+Tools are grouped into toolsets so an agent only loads the ones you need. Set `STEAM_MCP_TOOLSETS` in the server's `env` to a comma-separated list, or `all`. By default every toolset except `mutations` and `deploy` is enabled, so **live-mutation and deploy tools are opt-in**. `deploy` also needs `STEAM_MCP_ENABLE_DEPLOY=1` and never loads over HTTP. `STEAM_MCP_READ_ONLY=1` removes `mutations` and `deploy` even when they are listed.
 
 | Toolset | Tools | Default |
 |---------|-------|---------|
@@ -258,6 +262,7 @@ Tools are grouped into toolsets so an agent only loads the ones you need. Set `S
 | `sdk` | createLobby, uploadWorkshopItem (code guides, no network) | on |
 | `assets` | validateStoreAsset, validateStoreAssetDir | on |
 | `build` | generateBuildConfig, validateBuildConfig (SteamPipe VDFs, local only) | on |
+| `deploy` | runSteamPipeUpload, setAppBuildLive (needs `STEAM_MCP_ENABLE_DEPLOY=1`, stdio only) | **off** |
 | `mutations` | updateWorkshopItem, setAchievement, clearAchievement, uploadLeaderboardScore, grantInventoryItem | **off** |
 
 ```json
@@ -356,9 +361,9 @@ These require `STEAM_API_KEY` to be set:
 </details>
 
 <details>
-<summary><strong>Write Tools (Publisher Key) - 5 tools, plus 2 SDK guides</strong></summary>
+<summary><strong>Write Tools (Publisher Key) - 7 tools, plus 2 SDK guides</strong></summary>
 
-The five HTTP write tools are in the `mutations` toolset, which is off unless `STEAM_MCP_TOOLSETS` names it (or is `all`). They require a publisher API key with server IP allowlisted in Steamworks partner settings. They default to `dry_run: true` and require `confirm: true` to POST. SDK guides return code examples and make no HTTP calls.
+The five HTTP write tools are in the `mutations` toolset, which is off unless `STEAM_MCP_TOOLSETS` names it (or is `all`). They require a publisher API key with server IP allowlisted in Steamworks partner settings. They default to `dry_run: true` and require `confirm: true` to POST. The two SteamPipe tools are in the `deploy` toolset: it also needs `STEAM_MCP_ENABLE_DEPLOY=1`, never loads over HTTP, refuses live runs from agent sessions unless `STEAM_MCP_ALLOW_AGENT_DEPLOY=1`, and never touches the default branch. SDK guides return code examples and make no HTTP calls.
 
 | Tool | Type | Description |
 |------|------|-------------|
@@ -367,13 +372,15 @@ The five HTTP write tools are in the `mutations` toolset, which is off unless `S
 | `steam_clearAchievement` | HTTP POST | Clear/re-lock achievements via ISteamUserStats (dev/test). One `achievement` or up to 100 `achievements` per call. Default dry_run=true; confirm=true to send. |
 | `steam_uploadLeaderboardScore` | HTTP POST | Upload scores via ISteamLeaderboards. Default dry_run=true; confirm=true to send. A dry run accepts `leaderboard_name` and shows the resolved ID; the live call takes the numeric `leaderboardid`. |
 | `steam_grantInventoryItem` | HTTP POST | Grant inventory items via IInventoryService. Default dry_run=true; confirm=true to send. |
+| `steam_runSteamPipeUpload` | steamcmd | Run `steamcmd +run_app_build` with the cached login of `STEAM_BUILD_ACCOUNT`: lints the build, fills `${NAME}` IDs from the env into a temp copy, checks the SetLive branch exists, and runs optional gates (clean git tree, HEAD pushed, version not in the ledger, fresh staging). Fails on `ERROR!` or a missing BuildID even on exit 0; returns BuildID, depot manifests, and a ledger line. Default dry_run=true. |
+| `steam_setAppBuildLive` | HTTP POST | Set a build live on a named beta branch via ISteamApps/SetAppBuildLive. Refuses `default`/`public`; the dry run shows the branch's current build. Default dry_run=true; confirm=true to send. |
 | `steam_createLobby` | SDK guide | Returns C++/C#/GDScript code for ISteamMatchmaking lobby creation. No network call. |
 | `steam_uploadWorkshopItem` | SDK guide | Returns code for ISteamUGC Workshop upload workflow. No network call. |
 
 </details>
 
 <details>
-<summary><strong>Steam API Endpoints (34 endpoints)</strong></summary>
+<summary><strong>Steam API Endpoints (35 endpoints)</strong></summary>
 
 | Endpoint | Auth |
 |----------|------|
@@ -400,6 +407,7 @@ The five HTTP write tools are in the `mutations` toolset, which is off unless `S
 | `ISteamLeaderboards/GetLeaderboardsForGame/v2` | Publisher key |
 | `ISteamApps/GetAppBetas/v1` | Publisher key |
 | `ISteamApps/GetAppBuilds/v1` | Publisher key |
+| `ISteamApps/SetAppBuildLive/v2` | Publisher key |
 | `ISteamUser/CheckAppOwnership/v4` | Publisher key |
 | `IInventoryService/GetInventory/v1` | Publisher key (Economy) |
 | `ISteamUserStats/GetUserStatsForGame/v2` | API key |

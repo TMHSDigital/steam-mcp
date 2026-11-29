@@ -176,8 +176,14 @@ describe("httpToolsets", () => {
     expect(enabled).not.toContain("mutations");
     expect(enabled).not.toContain("assets");
     expect(enabled).not.toContain("build");
+    expect(enabled).not.toContain("deploy");
     expect(enabled).toContain("store");
-    expect(notices).toHaveLength(3);
+    expect(notices).toHaveLength(4);
+  });
+
+  it("never loads deploy over HTTP, even with every opt-in set (#60)", () => {
+    const env = { STEAM_MCP_HTTP_ALLOW_WRITES: "1", STEAM_MCP_HTTP_ALLOW_ASSETS: "1", STEAM_MCP_ENABLE_DEPLOY: "1" };
+    expect(httpToolsets(all, env).enabled).not.toContain("deploy");
   });
 
   it("lets STEAM_MCP_HTTP_ALLOW_ASSETS opt build in, since it reads and writes local files (#60)", () => {

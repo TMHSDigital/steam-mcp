@@ -36,6 +36,10 @@ if (selection.unknown.length) {
   );
 }
 
+for (const notice of selection.notices) {
+  console.error(`[steam-mcp] ${notice}`);
+}
+
 const keyState = `STEAM_API_KEY ${process.env.STEAM_API_KEY ? "set" : "unset"}`;
 
 async function main(): Promise<void> {

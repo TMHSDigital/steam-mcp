@@ -139,7 +139,7 @@ describe("Workshop query (steam_queryWorkshop)", () => {
 describe("Write tools confirm flags", () => {
   it("every gated tool takes boolean dry_run and confirm", () => {
     const gated = [...tools.values()].filter((t) => "confirm" in t.inputSchema);
-    expect(gated.length).toBe(5);
+    expect(gated.length).toBe(7);
     for (const tool of gated) {
       expect(ok(tool.inputSchema.confirm as z.ZodTypeAny, "yes"), tool.name).toBe(false);
       expect(ok(tool.inputSchema.dry_run as z.ZodTypeAny, true), tool.name).toBe(true);

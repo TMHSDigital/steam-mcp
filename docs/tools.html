@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tool reference: all 43 Steam MCP tools</title>
+<title>Tool reference: all 45 Steam MCP tools</title>
 <meta name="description" content="Every Steam MCP Server tool with its inputs, the API key it needs, and whether it reads, writes, or runs locally.">
 <link rel="canonical" href="https://tmhsdigital.github.io/steam-mcp/tools.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Steam MCP Server">
-<meta property="og:title" content="Tool reference: all 43 Steam MCP tools">
+<meta property="og:title" content="Tool reference: all 45 Steam MCP tools">
 <meta property="og:description" content="Every Steam MCP Server tool with its inputs, the API key it needs, and whether it reads, writes, or runs locally.">
 <meta property="og:url" content="https://tmhsdigital.github.io/steam-mcp/tools.html">
 <meta property="og:image" content="https://tmhsdigital.github.io/steam-mcp/assets/og.png">
@@ -109,11 +109,17 @@
           <li><a class="k-publisher" href="#steam_grantInventoryItem">grantInventoryItem</a></li>
         </ul>
       </li>
+      <li><a class="set" href="#set-deploy">deploy</a>
+        <ul>
+          <li><a class="k-publisher" href="#steam_runSteamPipeUpload">runSteamPipeUpload</a></li>
+          <li><a class="k-publisher" href="#steam_setAppBuildLive">setAppBuildLive</a></li>
+        </ul>
+      </li>
     </ul>
   </nav>
   <main id="main">
     <h1 class="page-title">Tool reference</h1>
-    <p class="lede">All 43 tools, generated from the server's own registrations: the description your agent reads, the inputs it can pass, and the key the tool needs. Tool names in the server are prefixed <code>steam_</code>.</p>
+    <p class="lede">All 45 tools, generated from the server's own registrations: the description your agent reads, the inputs it can pass, and the key the tool needs. Tool names in the server are prefixed <code>steam_</code>.</p>
     <ul class="legend">
       <li><span class="sw k-none" aria-hidden="true"></span>No key</li>
       <li><span class="sw k-local" aria-hidden="true"></span>Local, no network</li>
@@ -743,6 +749,46 @@
           <tr><th scope="row"><code>notify</code></th><td>Whether to notify the player of the grant (default: true)</td></tr>
           <tr><th scope="row"><code>itempropsjson</code></th><td>Optional JSON string of dynamic item properties to set on the granted items</td></tr>
           <tr><th scope="row"><code>requestid</code></th><td>Idempotency key. Steam executes a given requestid at most once. A dry run generates one; the live call (dry_run: false) requires it, so pass the dry run's value and a retry cannot double-grant.</td></tr>
+          <tr><th scope="row"><code>dry_run</code></th><td>If true (default), return the planned request without contacting Steam</td></tr>
+          <tr><th scope="row"><code>confirm</code></th><td>Required true when dry_run is false. Refuses otherwise.</td></tr>
+          </tbody>
+        </table>
+      </article>
+    </section>
+    <section class="group" id="set-deploy" aria-labelledby="h-deploy">
+      <h2 id="h-deploy"><code>deploy</code> <span class="n">2 tools, off by default</span></h2>
+      <p class="lede">Run steamcmd uploads and set builds live on beta branches. Off unless the operator enables it; never the default branch.</p>
+      <article class="tool k-publisher" id="steam_runSteamPipeUpload">
+        <h3>Run SteamPipe Upload</h3>
+        <p class="meta"><code>steam_runSteamPipeUpload</code><span class="badge"><span class="sw k-publisher" aria-hidden="true"></span>Publisher key</span><span class="badge">Live write, confirm-gated</span></p>
+        <p class="desc">RUNS steamcmd run_app_build. Default dry_run=true; requires confirm=true to run, STEAM_MCP_ENABLE_DEPLOY=1 in the server env, and no agent session marker unless STEAM_MCP_ALLOW_AGENT_DEPLOY=1. Lints the build first, fills ${NAME} IDs from the env into a temp copy, checks that the SetLive branch exists, refuses default/public, and runs the optional gates (clean git tree, HEAD pushed, version not in the ledger, fresh staging folder). Uses the cached steamcmd login of STEAM_BUILD_ACCOUNT (account name only; never a password). Fails on any ERROR! line or a missing BuildID even when steamcmd exits 0, and returns BuildID, depot manifests, duration, and a ledger line. Checking the branch needs a publisher key (STEAM_API_KEY).</p>
+        <table class="params">
+          <caption>Inputs</caption>
+          <tbody>
+          <tr><th scope="row"><code>app_build_path</code> <span class="req">required</span></th><td>Path to the app_build VDF (from steam_generateBuildConfig). ${NAME} placeholders are filled from the server env.</td></tr>
+          <tr><th scope="row"><code>project_dir</code></th><td>Root of your git checkout; needed for the git gates</td></tr>
+          <tr><th scope="row"><code>require_clean_git</code></th><td>Refuse when the working tree has uncommitted changes</td></tr>
+          <tr><th scope="row"><code>require_head_pushed</code></th><td>Refuse when HEAD has commits not on its upstream</td></tr>
+          <tr><th scope="row"><code>ledger_path</code></th><td>Build history file (e.g. docs/steam/BUILDS.md); a line is appended after a successful upload</td></tr>
+          <tr><th scope="row"><code>version</code></th><td>Version being shipped; refused if the ledger already lists it</td></tr>
+          <tr><th scope="row"><code>max_staging_age_minutes</code></th><td>Refuse when the content root changed longer ago than this</td></tr>
+          <tr><th scope="row"><code>timeout_minutes</code></th><td>Stop steamcmd after this long (default 120)</td></tr>
+          <tr><th scope="row"><code>dry_run</code></th><td>If true (default), return the planned request without contacting Steam</td></tr>
+          <tr><th scope="row"><code>confirm</code></th><td>Required true when dry_run is false. Refuses otherwise.</td></tr>
+          </tbody>
+        </table>
+      </article>
+      <article class="tool k-publisher" id="steam_setAppBuildLive">
+        <h3>Set App Build Live</h3>
+        <p class="meta"><code>steam_setAppBuildLive</code><span class="badge"><span class="sw k-publisher" aria-hidden="true"></span>Publisher key</span><span class="badge">Live write, confirm-gated</span></p>
+        <p class="desc">SETS A BUILD LIVE ON A BETA BRANCH. Default dry_run=true; requires confirm=true, STEAM_MCP_ENABLE_DEPLOY=1 in the server env, and no agent session marker unless STEAM_MCP_ALLOW_AGENT_DEPLOY=1. Refuses default/public: promotion to the default branch stays a human action in Steamworks. The dry run shows the build the branch has now (when a key is set) and the one that would replace it. Requires the publisher key that owns the app (STEAM_API_KEY), server IP allowlisted.</p>
+        <table class="params">
+          <caption>Inputs</caption>
+          <tbody>
+          <tr><th scope="row"><code>appid</code> <span class="req">required</span></th><td>Your app's ID</td></tr>
+          <tr><th scope="row"><code>buildid</code> <span class="req">required</span></th><td>BuildID to set live (from steam_runSteamPipeUpload or steam_getAppBuilds)</td></tr>
+          <tr><th scope="row"><code>branch</code> <span class="req">required</span></th><td>Beta branch, e.g. &quot;development&quot;. &quot;default&quot; and &quot;public&quot; are refused.</td></tr>
+          <tr><th scope="row"><code>description</code></th><td>Optional description for this build</td></tr>
           <tr><th scope="row"><code>dry_run</code></th><td>If true (default), return the planned request without contacting Steam</td></tr>
           <tr><th scope="row"><code>confirm</code></th><td>Required true when dry_run is false. Refuses otherwise.</td></tr>
           </tbody>

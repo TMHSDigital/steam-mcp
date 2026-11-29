@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Steam MCP Server: 43 Steam tools for your coding agent</title>
-<meta name="description" content="MCP server with 43 Steam Web API tools for Cursor, Claude Code, VS Code, and other MCP clients: store data, player counts, reviews, pricing, achievements, Workshop, leaderboards, and sales. 21 work without an API key.">
+<title>Steam MCP Server: 45 Steam tools for your coding agent</title>
+<meta name="description" content="MCP server with 45 Steam Web API tools for Cursor, Claude Code, VS Code, and other MCP clients: store data, player counts, reviews, pricing, achievements, Workshop, leaderboards, and sales. 21 work without an API key.">
 <link rel="canonical" href="https://tmhsdigital.github.io/steam-mcp/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Steam MCP Server">
-<meta property="og:title" content="Steam MCP Server: 43 Steam tools for your coding agent">
-<meta property="og:description" content="MCP server with 43 Steam Web API tools for Cursor, Claude Code, VS Code, and other MCP clients: store data, player counts, reviews, pricing, achievements, Workshop, leaderboards, and sales. 21 work without an API key.">
+<meta property="og:title" content="Steam MCP Server: 45 Steam tools for your coding agent">
+<meta property="og:description" content="MCP server with 45 Steam Web API tools for Cursor, Claude Code, VS Code, and other MCP clients: store data, player counts, reviews, pricing, achievements, Workshop, leaderboards, and sales. 21 work without an API key.">
 <meta property="og:url" content="https://tmhsdigital.github.io/steam-mcp/">
 <meta property="og:image" content="https://tmhsdigital.github.io/steam-mcp/assets/og.png">
 <meta property="og:image:width" content="1200">
@@ -37,7 +37,7 @@
 </header>
 <main id="main">
   <section class="wrap hero">
-    <h1>43 Steam tools for your coding agent</h1>
+    <h1>45 Steam tools for your coding agent</h1>
     <p class="lede">Store data, player counts, reviews, regional prices, achievements, Workshop, leaderboards, and sales, as MCP tools for Cursor, Claude Code, VS Code, and any other MCP client. 21 of them work with no API key.</p>
     <div class="cta">
       <div class="npx"><div class="code"><pre><code>npx -y @tmhs/steam-mcp</code></pre><button type="button" class="copy" data-copy hidden aria-label="Copy install command">Copy</button></div></div>
@@ -49,7 +49,7 @@
       <li><span class="sw k-none" aria-hidden="true"></span>No key: 15</li>
       <li><span class="sw k-local" aria-hidden="true"></span>Local, no network: 6</li>
       <li><span class="sw k-key" aria-hidden="true"></span>Steam Web API key: 8</li>
-      <li><span class="sw k-publisher" aria-hidden="true"></span>Publisher key: 11</li>
+      <li><span class="sw k-publisher" aria-hidden="true"></span>Publisher key: 13</li>
       <li><span class="sw k-financial" aria-hidden="true"></span>Financial API key: 3</li>
       </ul>
     </div>
@@ -130,6 +130,14 @@
         <li><a class="chip k-publisher" href="tools.html#steam_clearAchievement" title="Publisher key">clearAchievement</a></li>
         <li><a class="chip k-publisher" href="tools.html#steam_uploadLeaderboardScore" title="Publisher key">uploadLeaderboardScore</a></li>
         <li><a class="chip k-publisher" href="tools.html#steam_grantInventoryItem" title="Publisher key">grantInventoryItem</a></li>
+      </ul>
+      <p class="offnote">Off by default. Each call is a dry run until you confirm.</p>
+    </div>
+    <div class="col off">
+      <h3><span>deploy</span><span class="n">2</span></h3>
+      <ul>
+        <li><a class="chip k-publisher" href="tools.html#steam_runSteamPipeUpload" title="Publisher key">runSteamPipeUpload</a></li>
+        <li><a class="chip k-publisher" href="tools.html#steam_setAppBuildLive" title="Publisher key">setAppBuildLive</a></li>
       </ul>
       <p class="offnote">Off by default. Each call is a dry run until you confirm.</p>
     </div>
@@ -245,7 +253,7 @@
 
   <section class="wrap band" id="writes" aria-labelledby="writes-h">
     <h2 id="writes-h">Write safety</h2>
-    <p class="lede">Write tools do nothing until you confirm. The 5 tools that change live Steam data are off by default. When you turn them on, every call is a dry run that returns a plan and sends nothing. A live call needs both <code>dry_run: false</code> and <code>confirm: true</code>. Without <code>confirm</code> it is refused with <code>[CONFIRM_REQUIRED]</code>.</p>
+    <p class="lede">Write tools do nothing until you confirm. The 7 tools that change live Steam data are off by default. When you turn them on, every call is a dry run that returns a plan and sends nothing. A live call needs both <code>dry_run: false</code> and <code>confirm: true</code>. Without <code>confirm</code> it is refused with <code>[CONFIRM_REQUIRED]</code>.</p>
     <div class="pair">
       <figure>
         <figcaption>Refused: nothing is sent</figcaption>
@@ -284,6 +292,7 @@
         <tr><th scope="row"><code>build</code></th><td>2</td><td>Generate and lint SteamPipe app and depot build files, with a preview of what ships.</td><td>On</td></tr>
         <tr><th scope="row"><code>sdk</code></th><td>2</td><td>C++, C#, and GDScript for lobbies and Workshop uploads, which need the Steamworks SDK.</td><td>On</td></tr>
         <tr><th scope="row"><code>mutations</code></th><td>5</td><td>Set or clear achievements, upload scores, grant items, edit Workshop metadata.</td><td><strong class="warn">Off</strong></td></tr>
+        <tr><th scope="row"><code>deploy</code></th><td>2</td><td>Run steamcmd uploads and set builds live on beta branches. Off unless the operator enables it; never the default branch.</td><td><strong class="warn">Off</strong></td></tr>
         </tbody>
       </table>
     </div>
