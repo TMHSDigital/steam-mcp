@@ -41,7 +41,12 @@
     "model-context-protocol",
     "steamworks",
     "cursor",
-    "ai-tools"
+    "ai-tools",
+    "mcp-server",
+    "steam-api",
+    "game-development",
+    "claude",
+    "gamedev"
   ],
   "engines": {
     "node": ">=22.0.0"

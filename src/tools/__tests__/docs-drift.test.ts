@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { describe, it, expect } from "vitest";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerAllTools } from "../index.js";
@@ -13,6 +13,7 @@ interface Registered {
   name: string;
   title?: string;
   inputSchema?: Record<string, unknown>;
+  outputSchema?: Record<string, unknown>;
 }
 
 const tools: Registered[] = [];
@@ -51,6 +52,24 @@ describe("documented tool counts match registrations", () => {
     expect(missing).toEqual([]);
   });
 
+  it("each README tool section's count matches its table", () => {
+    const readme = read("README.md");
+    const sections = [...readme.matchAll(/<summary><strong>[^<]*? - (\d+) tools[^<]*<\/strong><\/summary>([\s\S]*?)<\/details>/g)];
+    expect(sections.length).toBe(3);
+    for (const [, n, body] of sections) {
+      const rows = (body.match(/^\| `steam_\w+` \|/gm) ?? []).length;
+      // The write section's count leaves out its SDK guide rows.
+      const guides = (body.match(/\| SDK guide \|/g) ?? []).length;
+      expect(rows - guides).toBe(Number(n));
+    }
+  });
+
+  it("README Typed output list names exactly the tools with an outputSchema", () => {
+    const section = read("README.md").split("### Typed output")[1]?.split("<details>")[0] ?? "";
+    const listed = [...section.matchAll(/`(steam_\w+)`/g)].map((m) => m[1]).sort();
+    expect(listed).toEqual(tools.filter((t) => t.outputSchema).map((t) => t.name).sort());
+  });
+
   it("CLAUDE.md overview", () => {
     expect(read("CLAUDE.md")).toContain(
       `provides ${total} tools: ${readOnly} read-only, ${write} write`,
@@ -74,5 +93,46 @@ describe("MCP Registry server.json matches package.json", () => {
     expect(server.name).toMatch(/^[a-zA-Z0-9.-]+\/[a-zA-Z0-9._-]+$/);
     expect(server.description.length).toBeLessThanOrEqual(100);
     expect(server.title.length).toBeLessThanOrEqual(100);
+  });
+});
+
+describe("README endpoint table matches the code", () => {
+  const srcDir = new URL("src/", root);
+  const files = (readdirSync(srcDir, { recursive: true }) as string[])
+    .map((f) => f.replace(/\\/g, "/"))
+    .filter((f) => f.endsWith(".ts") && !f.includes("__tests__") && !f.startsWith("partner/"));
+  const endpoints = new Set<string>();
+  for (const f of files) {
+    const text = readFileSync(new URL(f, srcDir), "utf8");
+    for (const m of text.matchAll(/"\/(I\w+\/\w+\/v\d+)\/?"/g)) endpoints.add(m[1]);
+    for (const m of text.matchAll(/"\/((?:api|saleaction)\/\w+)\/?"/g)) endpoints.add(`store.steampowered.com/${m[1]}`);
+  }
+  const section = read("README.md").split("Steam API Endpoints (")[1]?.split("</details>")[0] ?? "";
+
+  it("lists every endpoint a tool calls", () => {
+    expect(endpoints.size).toBeGreaterThan(20);
+    const missing = [...endpoints].filter((e) => !section.includes(`\`${e}`));
+    expect(missing).toEqual([]);
+  });
+
+  it("states the right count", () => {
+    const rows = (section.match(/^\| `/gm) ?? []).length;
+    expect(rows).toBe(endpoints.size);
+    expect(section.startsWith(`${rows} endpoints)`)).toBe(true);
+  });
+});
+
+describe("README prompts table matches the registrations", () => {
+  it("has a row for every prompt", async () => {
+    const { registerPrompts } = await import("../../prompts.js");
+    const { toolNamesFor, TOOLSET_NAMES } = await import("../index.js");
+    const names: string[] = [];
+    registerPrompts(
+      { registerPrompt: (name: string) => names.push(name) } as unknown as McpServer,
+      toolNamesFor(TOOLSET_NAMES),
+    );
+    const readme = read("README.md");
+    expect(names.length).toBeGreaterThan(0);
+    expect(names.filter((n) => !readme.includes(`| \`${n}\` |`))).toEqual([]);
   });
 });

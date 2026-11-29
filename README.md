@@ -54,7 +54,11 @@ Agent: 102,022 people are in TF2 right now. Reviews are Very Positive: 91% of 1,
 - "Show the top 20 on the speedrun leaderboard." (`steam_getLeaderboardEntries`)
 - "Which branches and builds are live right now?" (`steam_getAppBetas`, `steam_getAppBuilds`)
 
-Most clients also show the server's [prompts](#prompts) (`launch-readiness`, `review-digest`, `sales-report`, and more) as slash commands.
+**Player support** (API key; ownership needs a publisher key)
+- "Build a support card for steamcommunity.com/id/someplayer on my game: bans, ownership, achievements." (`player-support` prompt)
+- "Check these 40 reporters' profiles and bans in one go." (`steam_getPlayerSummary`, `steam_getPlayerBans`, up to 100 players per call)
+
+Most clients also show the server's [prompts](#prompts) (`launch-readiness`, `review-digest`, `sales-report`, `player-support`, and more) as slash commands.
 
 ## Quick start
 
@@ -64,6 +68,8 @@ One-click install (no key set; add `STEAM_API_KEY` to the server's `env` afterwa
 
 [![Add to Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en-US/install-mcp?name=steam&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsIkB0bWhzL3N0ZWFtLW1jcCJdfQ==)
 [![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_Server-0098FF?logo=visualstudiocode&logoColor=white)](https://insiders.vscode.dev/redirect/mcp/install?name=steam&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22%40tmhs%2Fsteam-mcp%22%5D%7D)
+
+The server is also listed in the [official MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.TMHSDigital/steam-mcp) as `io.github.TMHSDigital/steam-mcp`, for clients that install from it.
 
 Or add this to your MCP client's config and restart it:
 
@@ -143,7 +149,7 @@ Then use `"command": "node"` and `"args": ["/absolute/path/to/Steam-MCP/dist/ind
 
 ## Steam API key
 
-About half the tools work with no key at all. The rest need a free Steam Web API key from [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey). Leaderboard and write tools need a **publisher** key from Steamworks, with the server's IP allowlisted.
+About half the tools work with no key at all. The rest need a free Steam Web API key from [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey). Leaderboard, beta and build, ownership, inventory, and write tools need a **publisher** key from Steamworks, with the server's IP allowlisted. The sales tools need a Financial API Group key (`STEAM_FINANCIAL_API_KEY`).
 
 Set the key in the `env` block of your client config, as in the Quick start. The server reads `STEAM_API_KEY` from its environment only. It does not load a `.env` file.
 
@@ -285,6 +291,10 @@ Reference data a client can attach so the agent does not guess:
 | `steam://app/{appid}/summary` | Compact store summary for any app |
 | `steam://server-info` | Version and enabled toolsets |
 
+### Typed output
+
+These tools declare an MCP `outputSchema` and return `structuredContent` next to the usual JSON text, so clients that support structured output get typed fields without parsing text: `steam_getPlayerCount`, `steam_getAppReviewSummary`, `steam_getPriceOverview`, `steam_compareApps`, `steam_getSalesSummary`. The tool reference on the [website](https://tmhsdigital.github.io/steam-mcp/tools.html) marks them "Typed output".
+
 <details>
 <summary><strong>Read Tools (No Auth) - 16 tools</strong></summary>
 
@@ -301,12 +311,12 @@ These work without an API key:
 | `steam_getPriceOverview` | Batch price check for multiple apps in a specific region |
 | `steam_getAppReviewSummary` | Review score, total counts, and positive percentage (no individual reviews) |
 | `steam_getRegionalPricing` | Pricing breakdown across multiple countries/regions |
-| `steam_getNewsForApp` | Recent news articles with title, URL, contents, date, and author. Article text is third-party and labeled untrusted. |
+| `steam_getNewsForApp` | Recent news articles with title, URL, contents, date, and author; filter by `feeds` (for example the developer's own announcements) and look back with `before`. Article text is third-party and labeled untrusted. |
 | `steam_validateStoreAsset` | Local PNG/JPEG vs Valve store, library, achievement, community, and event sizes, plus library-hero heuristics. Checks a whole achievement icon folder for missing achieved/unachieved pairs. |
 | `steam_validateStoreAssetDir` | Launch-readiness audit of a local art folder: infers each slot, validates it, and lists missing required slots and screenshots |
 | `steam_getDeckCompatibility` | Steam Deck category (verified, playable, unsupported) and each test result in plain language, for up to 20 apps. Unofficial store endpoint. |
 | `steam_getFeatured` | Current top sellers, new releases, specials, and coming soon for a region |
-| `steam_compareApps` | One compact table for 2-10 apps: price, release date, genres, top user tags, metacritic, reviews, current players, languages |
+| `steam_compareApps` | One compact table for 2-10 apps: price, release date, genres, top user tags, metacritic, reviews, current players, languages. Typed output. |
 | `steam_getGlobalStatsForGame` | All-player totals for aggregated stats, with optional daily history. Keyless when stat names are given. |
 
 </details>
@@ -318,10 +328,10 @@ These require `STEAM_API_KEY` to be set:
 
 | Tool | Description |
 |------|-------------|
-| `steam_getPlayerSummary` | Player profiles (one, or up to 100 per call): name, avatar, online status |
+| `steam_getPlayerSummary` | Player profiles (one, or up to 100 per call, with `not_found` for missing ones): name, avatar, online status, visibility |
 | `steam_getOwnedGames` | Game library size and total playtime, plus the top 50 games by playtime (`sort`, `limit`, `appids`) |
 | `steam_queryWorkshop` | Search/browse Workshop items with filters. Titles and short descriptions are untrusted user-authored text. |
-| `steam_getLeaderboardEntries` | Leaderboard scores and rankings, by numeric `leaderboardid` or `leaderboard_name`. Needs a publisher key. |
+| `steam_getLeaderboardEntries` | Leaderboard scores and rankings, by numeric `leaderboardid` or `leaderboard_name`, with optional player names (`include_names`). Needs a publisher key. |
 | `steam_resolveVanityURL` | Convert vanity URL to 64-bit Steam ID |
 | `steam_getSchemaForGame` | Achievement/stat schema with display names and descriptions; up to 100 achievements, icons on request (`limit`, `include_icons`, `include_stats`) |
 | `steam_getPlayerAchievements` | Per-player achievement unlock status and timestamps |
@@ -332,7 +342,7 @@ These require `STEAM_API_KEY` to be set:
 | `steam_getAppBuilds` | Recent build history with descriptions and upload times. Needs a publisher key. |
 | `steam_checkAppOwnership` | Whether a player owns your app, permanently or via Family Sharing, and since when. Needs a publisher key. |
 | `steam_getInventory` | A player's Steam Inventory items for your app. Needs a publisher key with Economy permissions. |
-| `steam_getSalesSummary` | Units and USD revenue for up to 31 days, grouped by country, day, app, package, or platform; JSON or CSV. Needs a Financial API Group key (`STEAM_FINANCIAL_API_KEY`). |
+| `steam_getSalesSummary` | Units and USD revenue for up to 31 days, grouped by country, day, app, package, or platform, optionally compared with the previous period (`compare_previous`); JSON or CSV, typed output. Needs a Financial API Group key (`STEAM_FINANCIAL_API_KEY`). |
 | `steam_getChangedSalesDates` | Dates whose sales data changed since a highwatermark, for incremental sync. Needs a Financial API Group key. |
 
 </details>
@@ -355,7 +365,7 @@ The five HTTP write tools are in the `mutations` toolset, which is off unless `S
 </details>
 
 <details>
-<summary><strong>Steam API Endpoints (30 endpoints)</strong></summary>
+<summary><strong>Steam API Endpoints (32 endpoints)</strong></summary>
 
 | Endpoint | Auth |
 |----------|------|
@@ -369,6 +379,8 @@ The five HTTP write tools are in the `mutations` toolset, which is off unless `S
 | `ISteamUserStats/GetGlobalStatsForGame/v1` | None |
 | `store.steampowered.com/api/featuredcategories` | None |
 | `store.steampowered.com/saleaction/ajaxgetdeckappcompatibilityreport` (unofficial) | None |
+| `IStoreBrowseService/GetItems/v1` (user tags) | None |
+| `IStoreService/GetTagList/v1` | None |
 | `ISteamUser/GetPlayerSummaries/v2` | API key |
 | `IPlayerService/GetOwnedGames/v1` | API key |
 | `ISteamUser/ResolveVanityURL/v1` | API key |

@@ -102,7 +102,7 @@ export const TOOLSETS = {
 
 5. If the tool performs a live mutation (inventory grant, achievement/stat write, leaderboard write, Workshop metadata update, Partner-admin upload, or similar), spread `confirmSchema` from `src/utils/confirm.ts`, call `refuseIfUnconfirmed` before any network I/O, run the dry-run branch before `requireApiKey()`, and prepend a capability warning to the tool description. Do not add a new write tool that can send unconfirmed. Read-only Steam POSTs (for example `GetPublishedFileDetails`) are not mutations and must not use this gate.
 
-6. Add a row for the tool to the README tool table and bump the tool counts (README, `CLAUDE.md`, `package.json` description). Then run `npm run site` and commit the regenerated `docs/` pages, which list every tool. `npm test` fails until they match.
+6. Add a row for the tool to the README tool table and bump the tool counts (README, `CLAUDE.md`, `package.json` description). A new Steam endpoint also gets a row in the README endpoint table (and its count), a new `outputSchema` goes in the README "Typed output" list, and a new prompt gets a row in the README prompts table. Then run `npm run site` and commit the regenerated `docs/` pages, which list every tool. `npm test` (`docs-drift.test.ts`) fails until they all match.
 
 7. Add a handler test under `src/tools/__tests__/` that stubs `fetch` with a fixture, and build and test:
 

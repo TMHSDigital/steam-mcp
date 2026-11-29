@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Docs brought up to date with 0.11.0: the README lists the two user-tag endpoints (32 endpoints), the MCP Registry listing, the `player-support` prompt and batch player lookups, and the newer options on `steam_getNewsForApp`, `steam_getLeaderboardEntries`, and `steam_getSalesSummary`. A new "Typed output" section names the tools that return `structuredContent`, and the site's tool reference marks them. `docs-drift.test.ts` now fails when the README endpoint table, its count, the per-section tool counts, the Typed output list, or the prompts table fall behind the code.
+
 ## [0.11.0] - 2026-11-29
 
 ### Breaking changes

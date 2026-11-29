@@ -48,6 +48,8 @@ export interface SiteTool {
   toolset: ToolsetName;
   key: KeyNeed;
   kind: ToolKind;
+  /** Declares an outputSchema, so results also come back as typed structuredContent. */
+  structured: boolean;
   params: SiteParam[];
 }
 
@@ -74,6 +76,7 @@ interface ToolConfig {
   title?: string;
   description?: string;
   inputSchema?: Record<string, unknown>;
+  outputSchema?: Record<string, unknown>;
 }
 
 export function collectTools(): SiteTool[] {
@@ -96,6 +99,7 @@ export function collectTools(): SiteTool[] {
             toolset,
             key: keyNeed(toolset, name, description),
             kind,
+            structured: config.outputSchema !== undefined,
             params: Object.entries((config.inputSchema ?? {}) as Record<string, ZodLike>).map(([p, schema]) => ({
               name: p,
               required: !schema.safeParse(undefined).success,
@@ -408,7 +412,7 @@ ${nav("home")}
 
   <section class="wrap band" id="setup" aria-labelledby="setup-h">
     <h2 id="setup-h">Setup</h2>
-    <p class="lede">Requires Node.js 22 or later. Nothing to clone or build: your client starts the server with <code>npx</code>.</p>
+    <p class="lede">Requires Node.js 22 or later. Nothing to clone or build: your client starts the server with <code>npx</code>. Registry-aware clients can also find it in the <a href="https://registry.modelcontextprotocol.io/v0/servers?search=io.github.TMHSDigital/steam-mcp">official MCP Registry</a> as <code>io.github.TMHSDigital/steam-mcp</code>.</p>
     <div class="tabs" data-tabs>
       <div class="tablist" role="tablist" aria-label="MCP client" hidden>
         ${tabs}
@@ -560,7 +564,7 @@ function renderTools(tools: SiteTool[]): string {
           : `<p class="noparams">No inputs.</p>`;
         return `<article class="tool k-${t.key}" id="${t.name}">
         <h3>${esc(t.title)}</h3>
-        <p class="meta"><code>${esc(t.name)}</code><span class="badge"><span class="sw k-${t.key}" aria-hidden="true"></span>${KEY_LABELS[t.key]}</span><span class="badge">${kindLabel(t)}</span></p>
+        <p class="meta"><code>${esc(t.name)}</code><span class="badge"><span class="sw k-${t.key}" aria-hidden="true"></span>${KEY_LABELS[t.key]}</span><span class="badge">${kindLabel(t)}</span>${t.structured ? '<span class="badge" title="Also returns structuredContent that matches a declared outputSchema">Typed output</span>' : ""}</p>
         <p class="desc">${esc(t.description)}</p>
         ${params}
       </article>`;
