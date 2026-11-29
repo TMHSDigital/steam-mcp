@@ -3,7 +3,7 @@
   "manifest_version": "0.3",
   "name": "steam-mcp",
   "display_name": "Steam",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "Steam Web API tools: store data, player counts, reviews, prices, Workshop, leaderboards, sales.",
   "long_description": "Live Steam and Steamworks data for game developers: store pages, prices by region, reviews, player counts, achievements, Workshop items, leaderboards, store-art validation, and (with a publisher or Financial API Group key) builds, sales, and wishlists. The store and asset tools work without a key. Live write tools are off unless you add mutations to the toolsets.",
   "author": {

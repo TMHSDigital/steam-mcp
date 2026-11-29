@@ -8,12 +8,12 @@
     "source": "github"
   },
   "websiteUrl": "https://tmhsdigital.github.io/steam-mcp/",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@tmhs/steam-mcp",
-      "version": "0.11.0",
+      "version": "0.12.0",
       "transport": { "type": "stdio" },
       "environmentVariables": [
         {

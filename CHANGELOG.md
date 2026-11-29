@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-11-29
+
 ### Added
 
 - A `deploy` toolset for SteamPipe, off by default. It loads only when `STEAM_MCP_TOOLSETS` names it (or is `all`) and the operator sets `STEAM_MCP_ENABLE_DEPLOY=1`, never over HTTP, and `STEAM_MCP_READ_ONLY=1` removes it. Both tools use the confirm gate, refuse `default`/`public`, and refuse live runs when an agent session marker such as `CLAUDECODE` is set, unless `STEAM_MCP_ALLOW_AGENT_DEPLOY=1`. `steam_runSteamPipeUpload` runs `steamcmd +run_app_build` with the cached login of `STEAM_BUILD_ACCOUNT` (never a password). It lints the build first, fills `${NAME}` IDs from the env into a temp copy, checks that the SetLive branch exists via GetAppBetas, and runs optional gates (clean git tree at the repo root, HEAD pushed, version not already in the build ledger, fresh staging folder). It treats steamcmd's exit code as unreliable, failing on any `ERROR!` line or a missing BuildID, and returns the BuildID, depot manifests, duration, and a line it appends to the ledger. `steam_setAppBuildLive` calls `ISteamApps/SetAppBuildLive` v2 for a named beta branch, and its dry run shows the branch's current build. The `ship-a-build` prompt ends with an upload dry run when the toolset is loaded. Tests drive a fake steamcmd through success, `ERROR!` with exit 0, a missing BuildID, a wrong branch, and a login prompt. (#60)
