@@ -48,3 +48,7 @@ Thumbs.db
 
 # Test coverage
 coverage/
+
+# Claude Desktop extension staging and output
+mcpb/stage/
+*.mcpb

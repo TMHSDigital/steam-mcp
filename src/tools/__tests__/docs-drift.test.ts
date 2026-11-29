@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, it, expect } from "vitest";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { registerAllTools } from "../index.js";
+import { registerAllTools, TOOLSET_NAMES } from "../index.js";
 
 // Fails when README, CLAUDE.md, or the package description drift from the
 // tools actually registered. Update the docs, not this test.
@@ -93,6 +93,37 @@ describe("MCP Registry server.json matches package.json", () => {
     expect(server.name).toMatch(/^[a-zA-Z0-9.-]+\/[a-zA-Z0-9._-]+$/);
     expect(server.description.length).toBeLessThanOrEqual(100);
     expect(server.title.length).toBeLessThanOrEqual(100);
+  });
+});
+
+describe("Claude Desktop extension manifest (#46)", () => {
+  const manifest = JSON.parse(read("mcpb/manifest.json"));
+  const pkg = JSON.parse(read("package.json"));
+  const server = JSON.parse(read("server.json"));
+
+  it("matches package.json and server.json", () => {
+    expect(manifest.version).toBe(pkg.version);
+    expect(manifest.description).toBe(server.description);
+    expect(manifest.license).toBe(pkg.license);
+    expect(manifest.server.entry_point).toBe(pkg.main);
+    expect(manifest.compatibility.runtimes.node).toBe(pkg.engines.node);
+  });
+
+  it("passes every user setting to an env var the server reads, keys marked sensitive", () => {
+    const env = manifest.server.mcp_config.env as Record<string, string>;
+    expect(Object.keys(env).sort()).toEqual(["STEAM_API_KEY", "STEAM_FINANCIAL_API_KEY", "STEAM_MCP_TOOLSETS"]);
+    for (const [name, value] of Object.entries(env)) {
+      const setting = value.match(/^\$\{user_config\.(\w+)\}$/)?.[1];
+      expect(setting, name).toBeDefined();
+      expect(manifest.user_config[setting!], name).toBeDefined();
+    }
+    expect(manifest.user_config.steam_api_key.sensitive).toBe(true);
+    expect(manifest.user_config.steam_financial_api_key.sensitive).toBe(true);
+  });
+
+  it("lists every toolset in the toolsets setting", () => {
+    const text = manifest.user_config.toolsets.description as string;
+    for (const name of TOOLSET_NAMES) expect(text).toContain(name);
   });
 });
 

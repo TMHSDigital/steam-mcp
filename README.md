@@ -95,7 +95,7 @@ Then ask: *"How many people are playing Team Fortress 2 right now?"* The agent c
 
 **Cursor:** put the Quick start JSON in `.cursor/mcp.json` (project) or `~/.cursor/mcp.json` (global). Pair it with the [Steam Developer Tools](https://github.com/TMHSDigital/Steam-Cursor-Plugin) plugin for 30 skills that use these tools.
 
-**Claude Desktop:** put the Quick start JSON in `claude_desktop_config.json` (Settings > Developer > Edit Config).
+**Claude Desktop:** download `steam-mcp.mcpb` from the [latest release](https://github.com/TMHSDigital/steam-mcp/releases/latest) and open it (or drag it into Settings > Extensions). Claude Desktop asks for the optional keys and keeps them in the OS keychain. Older releases have no `.mcpb`; for those, or to configure by hand, put the Quick start JSON in `claude_desktop_config.json` (Settings > Developer > Edit Config).
 
 **Claude Code:**
 

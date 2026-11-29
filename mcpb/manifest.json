@@ -1,0 +1,64 @@
+{
+  "$schema": "https://raw.githubusercontent.com/modelcontextprotocol/mcpb/main/dist/mcpb-manifest-v0.3.schema.json",
+  "manifest_version": "0.3",
+  "name": "steam-mcp",
+  "display_name": "Steam",
+  "version": "0.11.0",
+  "description": "Steam Web API tools: store data, player counts, reviews, prices, Workshop, leaderboards, sales.",
+  "long_description": "Live Steam and Steamworks data for game developers: store pages, prices by region, reviews, player counts, achievements, Workshop items, leaderboards, store-art validation, and (with a publisher or Financial API Group key) builds, sales, and wishlists. The store and asset tools work without a key. Live write tools are off unless you add mutations to the toolsets.",
+  "author": {
+    "name": "TMHSDigital",
+    "url": "https://github.com/TMHSDigital"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/TMHSDigital/steam-mcp"
+  },
+  "homepage": "https://tmhsdigital.github.io/steam-mcp/",
+  "documentation": "https://tmhsdigital.github.io/steam-mcp/tools.html",
+  "support": "https://github.com/TMHSDigital/steam-mcp/issues",
+  "icon": "icon.png",
+  "license": "CC-BY-ND-4.0",
+  "keywords": ["steam", "steamworks", "gamedev", "mcp"],
+  "server": {
+    "type": "node",
+    "entry_point": "dist/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/dist/index.js"],
+      "env": {
+        "STEAM_API_KEY": "${user_config.steam_api_key}",
+        "STEAM_FINANCIAL_API_KEY": "${user_config.steam_financial_api_key}",
+        "STEAM_MCP_TOOLSETS": "${user_config.toolsets}"
+      }
+    }
+  },
+  "tools_generated": true,
+  "prompts_generated": true,
+  "compatibility": {
+    "platforms": ["darwin", "win32", "linux"],
+    "runtimes": { "node": ">=22.0.0" }
+  },
+  "user_config": {
+    "steam_api_key": {
+      "type": "string",
+      "title": "Steam Web API key",
+      "description": "Optional. The store and asset tools work without one. Get a key at https://steamcommunity.com/dev/apikey; publisher tools need a publisher key.",
+      "sensitive": true,
+      "required": false
+    },
+    "steam_financial_api_key": {
+      "type": "string",
+      "title": "Financial API Group key",
+      "description": "Optional. For the sales and wishlist tools. Falls back to the Steam Web API key.",
+      "sensitive": true,
+      "required": false
+    },
+    "toolsets": {
+      "type": "string",
+      "title": "Toolsets",
+      "description": "Optional. Comma-separated toolsets to load (store, community, publisher, mutations, sdk, assets) or all. Empty loads everything except live writes.",
+      "required": false
+    }
+  }
+}

@@ -22,6 +22,7 @@
     "test:coverage": "vitest run --coverage",
     "contract": "node scripts/contract-check.mjs",
     "site": "tsx site/write.ts",
+    "mcpb": "node scripts/pack-mcpb.mjs",
     "prepublishOnly": "npm run build",
     "typecheck": "tsc -p tsconfig.test.json"
   },
