@@ -12,14 +12,14 @@
   <a href="https://www.npmjs.com/package/@tmhs/steam-mcp"><img src="https://img.shields.io/npm/v/@tmhs/steam-mcp" alt="npm version"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-CC_BY--ND_4.0-lightgrey" alt="license: CC BY-ND 4.0"></a>
   <a href="https://github.com/TMHSDigital/Steam-MCP/actions/workflows/ci.yml"><img src="https://github.com/TMHSDigital/Steam-MCP/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://github.com/TMHSDigital/Steam-MCP#available-tools---40-total"><img src="https://img.shields.io/badge/MCP_tools-40-blue" alt="MCP tools"></a>
+  <a href="https://github.com/TMHSDigital/Steam-MCP#available-tools---41-total"><img src="https://img.shields.io/badge/MCP_tools-41-blue" alt="MCP tools"></a>
 </p>
 
 <p align="center"><a href="https://tmhsdigital.github.io/steam-mcp/">Website</a> - <a href="https://tmhsdigital.github.io/steam-mcp/tools.html">Tool reference</a> - <a href="CHANGELOG.md">Changelog</a></p>
 
 ---
 
-<p align="center"><strong>40 MCP tools</strong> - 33 read - 5 write - 2 SDK guides</p>
+<p align="center"><strong>41 MCP tools</strong> - 34 read - 5 write - 2 SDK guides</p>
 
 Works with Cursor, Claude Code, Claude Desktop, VS Code, Windsurf, and any other MCP client. It is also the live-data half of the [Steam Developer Tools](https://github.com/TMHSDigital/Steam-Cursor-Plugin) Cursor plugin.
 
@@ -52,6 +52,7 @@ Agent: 102,022 people are in TF2 right now. Reviews are Very Positive: 91% of 1,
 
 **Publisher and business** (publisher or Financial API key)
 - "Total units and revenue by country for the last 7 days." (`steam_getSalesSummary`)
+- "How did wishlists move the week after our Next Fest demo?" (`steam_getWishlistReport`)
 - "Show the top 20 on the speedrun leaderboard." (`steam_getLeaderboardEntries`)
 - "Which branches and builds are live right now?" (`steam_getAppBetas`, `steam_getAppBuilds`)
 
@@ -161,7 +162,7 @@ Every setting is an environment variable. Put it in the `env` block of your clie
 | Variable | Default | What it does |
 |----------|---------|--------------|
 | `STEAM_API_KEY` | unset | Steam Web API key. Needed by about half the tools. Leaderboard, partner, and write tools need a publisher key with the server IP allowlisted. |
-| `STEAM_FINANCIAL_API_KEY` | `STEAM_API_KEY` | Financial API Group key for `steam_getSalesSummary` and `steam_getChangedSalesDates`. |
+| `STEAM_FINANCIAL_API_KEY` | `STEAM_API_KEY` | Financial API Group key for `steam_getSalesSummary`, `steam_getChangedSalesDates`, and `steam_getWishlistReport`. |
 | `STEAM_MCP_TOOLSETS` | all but `mutations` | Comma-separated toolsets to load (`store`, `community`, `publisher`, `mutations`, `sdk`, `assets`) or `all`. See [Toolsets](#toolsets). |
 | `STEAM_MCP_READ_ONLY` | unset | `1` removes `mutations` even if `STEAM_MCP_TOOLSETS` lists it. |
 | `STEAM_MCP_CACHE_TTL` | per endpoint | Unset: 30s for player counts up to 1h for schemas. `0` disables the cache. Any other number of seconds replaces every TTL. |
@@ -243,7 +244,7 @@ That combination is the only way a write tool sends a Partner API request.
 
 See [SECURITY.md](SECURITY.md) for supported versions and how to report a vulnerability.
 
-## Available Tools - 40 Total
+## Available Tools - 41 Total
 
 ### Toolsets
 
@@ -294,7 +295,7 @@ Reference data a client can attach so the agent does not guess:
 
 ### Typed output
 
-These tools declare an MCP `outputSchema` and return `structuredContent` next to the usual JSON text, so clients that support structured output get typed fields without parsing text: `steam_getPlayerCount`, `steam_getAppReviewSummary`, `steam_getPriceOverview`, `steam_compareApps`, `steam_browseByTag`, `steam_getSalesSummary`. The tool reference on the [website](https://tmhsdigital.github.io/steam-mcp/tools.html) marks them "Typed output".
+These tools declare an MCP `outputSchema` and return `structuredContent` next to the usual JSON text, so clients that support structured output get typed fields without parsing text: `steam_getPlayerCount`, `steam_getAppReviewSummary`, `steam_getPriceOverview`, `steam_compareApps`, `steam_browseByTag`, `steam_getSalesSummary`, `steam_getWishlistReport`. The tool reference on the [website](https://tmhsdigital.github.io/steam-mcp/tools.html) marks them "Typed output".
 
 <details>
 <summary><strong>Read Tools (No Auth) - 17 tools</strong></summary>
@@ -324,7 +325,7 @@ These work without an API key:
 </details>
 
 <details>
-<summary><strong>Read Tools (API Key) - 16 tools</strong></summary>
+<summary><strong>Read Tools (API Key) - 17 tools</strong></summary>
 
 These require `STEAM_API_KEY` to be set:
 
@@ -346,6 +347,7 @@ These require `STEAM_API_KEY` to be set:
 | `steam_getInventory` | A player's Steam Inventory items for your app. Needs a publisher key with Economy permissions. |
 | `steam_getSalesSummary` | Units and USD revenue for up to 92 days (one quarter), grouped by country, day, month, app, package, or platform, optionally compared with the previous period (`compare_previous`); JSON or CSV, typed output. Needs a Financial API Group key (`STEAM_FINANCIAL_API_KEY`). |
 | `steam_getChangedSalesDates` | Dates whose sales data changed since a highwatermark, for incremental sync. Needs a Financial API Group key. |
+| `steam_getWishlistReport` | Wishlist adds, deletes, purchases, gifts, and net change for up to 92 days (GMT), by day, country, or language; JSON or CSV, typed output. Needs a Financial API Group key. |
 
 </details>
 
@@ -367,7 +369,7 @@ The five HTTP write tools are in the `mutations` toolset, which is off unless `S
 </details>
 
 <details>
-<summary><strong>Steam API Endpoints (33 endpoints)</strong></summary>
+<summary><strong>Steam API Endpoints (34 endpoints)</strong></summary>
 
 | Endpoint | Auth |
 |----------|------|
@@ -400,6 +402,7 @@ The five HTTP write tools are in the `mutations` toolset, which is off unless `S
 | `ISteamUser/GetPlayerBans/v1` | API key |
 | `IPartnerFinancialsService/GetDetailedSales/v001` | Financial API Group key |
 | `IPartnerFinancialsService/GetChangedDatesForPartner/v001` | Financial API Group key |
+| `IPartnerFinancialsService/GetAppWishlistReporting/v001` | Financial API Group key |
 | `IPublishedFileService/UpdateDetails/v1` (POST) | Publisher key |
 | `ISteamUserStats/SetUserStatsForGame/v1` (POST) | Publisher key |
 | `ISteamLeaderboards/SetLeaderboardScore/v1` (POST) | Publisher key |

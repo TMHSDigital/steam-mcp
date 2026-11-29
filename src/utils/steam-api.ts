@@ -361,7 +361,7 @@ export function financialErrorResponse(error: unknown): ReturnType<typeof errorR
   if (error instanceof SteamApiError && (error.statusCode === 401 || error.statusCode === 403)) {
     return errorResponse(
       new Error(
-        `HTTP ${error.statusCode} - Sales data needs a Financial API Group key, which is separate from a normal publisher key. Create one in Steamworks > Users & Permissions > Manage Groups (Financial API Group), set STEAM_FINANCIAL_API_KEY to it (STEAM_API_KEY is used only when STEAM_FINANCIAL_API_KEY is unset), and add the server IP to the key's allowed IP list. See https://partner.steamgames.com/doc/webapi/IPartnerFinancialsService.${steamDetailSuffix(error)}`,
+        `HTTP ${error.statusCode} - Sales and wishlist data need a Financial API Group key, which is separate from a normal publisher key. Create one in Steamworks > Users & Permissions > Manage Groups (Financial API Group), set STEAM_FINANCIAL_API_KEY to it (STEAM_API_KEY is used only when STEAM_FINANCIAL_API_KEY is unset), and add the server IP to the key's allowed IP list. See https://partner.steamgames.com/doc/webapi/IPartnerFinancialsService.${steamDetailSuffix(error)}`,
       ),
     );
   }

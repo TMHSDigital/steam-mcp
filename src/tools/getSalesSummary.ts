@@ -25,7 +25,7 @@ const MAX_PAGES_PER_DATE = 50;
 /** Dates fetched at once. Each date's max_id pages stay serial; this fits the partner host's bucket (burst 10, 5/s). */
 const MAX_CONCURRENT_DATES = 4;
 
-function isRealDate(d: string): boolean {
+export function isRealDate(d: string): boolean {
   const parsed = new Date(`${d}T00:00:00Z`);
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === d;
 }
@@ -103,7 +103,7 @@ interface SalesPage {
   country_info?: Array<{ country_code: string; country_name: string }>;
 }
 
-function* dates(start: string, end: string): Generator<string> {
+export function* dates(start: string, end: string): Generator<string> {
   const d = new Date(`${start}T00:00:00Z`);
   const last = new Date(`${end}T00:00:00Z`);
   while (d <= last) {
@@ -150,6 +150,8 @@ function addDays(day: string, n: number): string {
   d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);
 }
+
+export { toCsv };
 
 const usd = (s: string | undefined) => (s ? Number(s) : 0);
 const round2 = (n: number) => Math.round(n * 100) / 100;

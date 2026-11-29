@@ -90,6 +90,18 @@ const CASES: Record<string, { args: Record<string, unknown>; fixture?: unknown; 
       },
     },
   },
+  steam_getWishlistReport: {
+    args: { appid: 480, start_date: "2026-10-01", group_by: "country" },
+    fixture: {
+      response: {
+        appid: 480,
+        date: "2026-10-01",
+        app_min_date: "2020-01-01",
+        wishlist_summary: { wishlist_adds: 5, wishlist_deletes: 1, wishlist_purchases: 1, wishlist_gifts: 0, wishlist_adds_windows: 5 },
+        country_summary: [{ country_code: "US", country_name: "United States", summary_actions: { wishlist_adds: 5, wishlist_deletes: 1 } }],
+      },
+    },
+  },
   steam_getSalesSummary: {
     args: { start_date: "2026-10-01", end_date: "2026-10-02", compare_previous: true },
     fixture: salesFixture,

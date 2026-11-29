@@ -41,6 +41,7 @@ import { register as registerGetUserStatsForGame } from "./getUserStatsForGame.j
 import { register as registerGetPlayerBans } from "./getPlayerBans.js";
 import { register as registerGetSalesSummary } from "./getSalesSummary.js";
 import { register as registerGetChangedSalesDates } from "./getChangedSalesDates.js";
+import { register as registerGetWishlistReport } from "./getWishlistReport.js";
 
 type Registrar = (server: McpServer) => void;
 
@@ -85,6 +86,7 @@ export const TOOLSETS = {
     registerGetInventory,
     registerGetSalesSummary,
     registerGetChangedSalesDates,
+    registerGetWishlistReport,
   ],
   mutations: [
     registerUpdateWorkshopItem,

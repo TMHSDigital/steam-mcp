@@ -4,7 +4,7 @@
 
 ## What is this?
 
-An MCP (Model Context Protocol) server that exposes Steam Web API endpoints as structured tools for AI-powered IDEs. It is the companion server for the [Steam Developer Tools](https://github.com/TMHSDigital/Steam-Cursor-Plugin) Cursor plugin, which provides 30 skills and 9 rules for Steam/Steamworks development. The server provides 40 tools: 33 read-only, 5 write (Partner API mutations gated by confirm/dry-run), and 2 SDK code-example generators.
+An MCP (Model Context Protocol) server that exposes Steam Web API endpoints as structured tools for AI-powered IDEs. It is the companion server for the [Steam Developer Tools](https://github.com/TMHSDigital/Steam-Cursor-Plugin) Cursor plugin, which provides 30 skills and 9 rules for Steam/Steamworks development. The server provides 41 tools: 34 read-only, 5 write (Partner API mutations gated by confirm/dry-run), and 2 SDK code-example generators.
 
 The plugin's skills reference these MCP tools to fetch live data from Steam - player stats, store info, workshop items, leaderboards, and more.
 
@@ -116,7 +116,7 @@ No-auth tools can be tested without setting `STEAM_API_KEY`.
 | Variable | Required | Description |
 |----------|----------|-------------|
 | `STEAM_API_KEY` | For some tools | Steam Web API key from https://steamcommunity.com/dev/apikey |
-| `STEAM_FINANCIAL_API_KEY` | For sales tools | Financial API Group key for IPartnerFinancialsService. Falls back to `STEAM_API_KEY`. |
+| `STEAM_FINANCIAL_API_KEY` | For sales and wishlist tools | Financial API Group key for IPartnerFinancialsService. Falls back to `STEAM_API_KEY`. |
 | `STEAM_MCP_TRANSPORT` | No | `stdio` (default) or `http`. Same as `--transport`. HTTP also reads `--port`/`PORT` (3000) and `--host`/`HOST` (127.0.0.1). |
 | `STEAM_MCP_HTTP_TOKEN` | HTTP off loopback | Bearer token (16+ chars) required on `/mcp`. The server refuses a non-loopback `--host` without it. |
 | `STEAM_MCP_ALLOWED_HOSTS` | HTTP only | Comma-separated Host/Origin values to accept (default `localhost,127.0.0.1,[::1]`; `*` disables the check). DNS-rebinding guard, not access control. |

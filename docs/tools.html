@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tool reference: all 40 Steam MCP tools</title>
+<title>Tool reference: all 41 Steam MCP tools</title>
 <meta name="description" content="Every Steam MCP Server tool with its inputs, the API key it needs, and whether it reads, writes, or runs locally.">
 <link rel="canonical" href="https://tmhsdigital.github.io/steam-mcp/tools.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Steam MCP Server">
-<meta property="og:title" content="Tool reference: all 40 Steam MCP tools">
+<meta property="og:title" content="Tool reference: all 41 Steam MCP tools">
 <meta property="og:description" content="Every Steam MCP Server tool with its inputs, the API key it needs, and whether it reads, writes, or runs locally.">
 <meta property="og:url" content="https://tmhsdigital.github.io/steam-mcp/tools.html">
 <meta property="og:image" content="https://tmhsdigital.github.io/steam-mcp/assets/og.png">
@@ -79,6 +79,7 @@
           <li><a class="k-publisher" href="#steam_getInventory">getInventory</a></li>
           <li><a class="k-financial" href="#steam_getSalesSummary">getSalesSummary</a></li>
           <li><a class="k-financial" href="#steam_getChangedSalesDates">getChangedSalesDates</a></li>
+          <li><a class="k-financial" href="#steam_getWishlistReport">getWishlistReport</a></li>
         </ul>
       </li>
       <li><a class="set" href="#set-assets">assets</a>
@@ -106,7 +107,7 @@
   </nav>
   <main id="main">
     <h1 class="page-title">Tool reference</h1>
-    <p class="lede">All 40 tools, generated from the server's own registrations: the description your agent reads, the inputs it can pass, and the key the tool needs. Tool names in the server are prefixed <code>steam_</code>.</p>
+    <p class="lede">All 41 tools, generated from the server's own registrations: the description your agent reads, the inputs it can pass, and the key the tool needs. Tool names in the server are prefixed <code>steam_</code>.</p>
     <ul class="legend">
       <li><span class="sw k-none" aria-hidden="true"></span>No key</li>
       <li><span class="sw k-local" aria-hidden="true"></span>Local, no network</li>
@@ -402,7 +403,7 @@
       </article>
     </section>
     <section class="group" id="set-publisher" aria-labelledby="h-publisher">
-      <h2 id="h-publisher"><code>publisher</code> <span class="n">10 tools, on by default</span></h2>
+      <h2 id="h-publisher"><code>publisher</code> <span class="n">11 tools, on by default</span></h2>
       <p class="lede">Leaderboards, achievement schemas, global stats, betas, builds, ownership, inventory, sales.</p>
       <article class="tool k-publisher" id="steam_getLeaderboardsForGame">
         <h3>Get Leaderboards For Game</h3>
@@ -532,6 +533,22 @@
           <caption>Inputs</caption>
           <tbody>
           <tr><th scope="row"><code>highwatermark</code></th><td>result_highwatermark from your last call (default: 0, which returns every date with sales)</td></tr>
+          </tbody>
+        </table>
+      </article>
+      <article class="tool k-financial" id="steam_getWishlistReport">
+        <h3>Get Wishlist Report</h3>
+        <p class="meta"><code>steam_getWishlistReport</code><span class="badge"><span class="sw k-financial" aria-hidden="true"></span>Financial API key</span><span class="badge">Read only</span><span class="badge" title="Also returns structuredContent that matches a declared outputSchema">Typed output</span></p>
+        <p class="desc">Report wishlist adds, deletes, purchases, gifts, and net change for one of your apps over up to 92 days (GMT dates), by day, country, or language, as JSON or CSV. Reads IPartnerFinancialsService/GetAppWishlistReporting with a Financial API Group key (STEAM_FINANCIAL_API_KEY, or STEAM_API_KEY), server IP allowlisted.</p>
+        <table class="params">
+          <caption>Inputs</caption>
+          <tbody>
+          <tr><th scope="row"><code>appid</code> <span class="req">required</span></th><td>Your app's appid</td></tr>
+          <tr><th scope="row"><code>start_date</code> <span class="req">required</span></th><td>Date in YYYY-MM-DD, GMT (wishlist days are GMT, unlike sales days)</td></tr>
+          <tr><th scope="row"><code>end_date</code></th><td>Last date, inclusive (default: start_date). At most 92 days.</td></tr>
+          <tr><th scope="row"><code>group_by</code></th><td>day (default), country, or language</td></tr>
+          <tr><th scope="row"><code>top</code></th><td>With country or language: the top N groups by adds (default: 25)</td></tr>
+          <tr><th scope="row"><code>format</code></th><td>json (default) or csv for spreadsheets</td></tr>
           </tbody>
         </table>
       </article>

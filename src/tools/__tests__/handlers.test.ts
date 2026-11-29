@@ -299,6 +299,13 @@ const CASES: Record<string, Case> = {
     host: "partner.steam-api.com",
     needsKey: true,
   },
+  steam_getWishlistReport: {
+    args: { appid: 480, start_date: "2026-10-01" },
+    fixture: { response: { appid: 480, date: "2026-10-01", wishlist_summary: { wishlist_adds: 12, wishlist_deletes: 2 }, app_min_date: "2020-01-01" } },
+    expect: ['"adds":12', '"net_change":10'],
+    host: "partner.steam-api.com",
+    needsKey: true,
+  },
   steam_getChangedSalesDates: {
     args: {},
     fixture: { response: { dates: ["2026/10/01"], result_highwatermark: "120" } },
@@ -391,7 +398,7 @@ describe.each(Object.entries(CASES))("%s handler", (name, c) => {
   }
 });
 
-describe.each(["steam_getSalesSummary", "steam_getChangedSalesDates"])("%s key errors (#110)", (name) => {
+describe.each(["steam_getSalesSummary", "steam_getChangedSalesDates", "steam_getWishlistReport"])("%s key errors (#110)", (name) => {
   it("points a 403 at the Financial API Group key, not STEAM_API_KEY", async () => {
     process.env.STEAM_API_KEY = "TESTKEY_NOT_REAL";
     vi.stubGlobal("fetch", vi.fn(jsonFetch({}, 403)));
@@ -404,7 +411,7 @@ describe.each(["steam_getSalesSummary", "steam_getChangedSalesDates"])("%s key e
     expect(text).not.toContain("Set STEAM_API_KEY to a publisher key");
   });
 
-  it("describes a 400 in terms of dates and highwatermark", async () => {
+  it.skipIf(name === "steam_getWishlistReport")("describes a 400 in terms of dates and highwatermark", async () => {
     process.env.STEAM_API_KEY = "TESTKEY_NOT_REAL";
     vi.stubGlobal("fetch", vi.fn(jsonFetch({}, 400)));
 
