@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tool reference: all 41 Steam MCP tools</title>
+<title>Tool reference: all 43 Steam MCP tools</title>
 <meta name="description" content="Every Steam MCP Server tool with its inputs, the API key it needs, and whether it reads, writes, or runs locally.">
 <link rel="canonical" href="https://tmhsdigital.github.io/steam-mcp/tools.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Steam MCP Server">
-<meta property="og:title" content="Tool reference: all 41 Steam MCP tools">
+<meta property="og:title" content="Tool reference: all 43 Steam MCP tools">
 <meta property="og:description" content="Every Steam MCP Server tool with its inputs, the API key it needs, and whether it reads, writes, or runs locally.">
 <meta property="og:url" content="https://tmhsdigital.github.io/steam-mcp/tools.html">
 <meta property="og:image" content="https://tmhsdigital.github.io/steam-mcp/assets/og.png">
@@ -88,6 +88,12 @@
           <li><a class="k-local" href="#steam_validateStoreAssetDir">validateStoreAssetDir</a></li>
         </ul>
       </li>
+      <li><a class="set" href="#set-build">build</a>
+        <ul>
+          <li><a class="k-local" href="#steam_generateBuildConfig">generateBuildConfig</a></li>
+          <li><a class="k-local" href="#steam_validateBuildConfig">validateBuildConfig</a></li>
+        </ul>
+      </li>
       <li><a class="set" href="#set-sdk">sdk</a>
         <ul>
           <li><a class="k-local" href="#steam_createLobby">createLobby</a></li>
@@ -107,7 +113,7 @@
   </nav>
   <main id="main">
     <h1 class="page-title">Tool reference</h1>
-    <p class="lede">All 41 tools, generated from the server's own registrations: the description your agent reads, the inputs it can pass, and the key the tool needs. Tool names in the server are prefixed <code>steam_</code>.</p>
+    <p class="lede">All 43 tools, generated from the server's own registrations: the description your agent reads, the inputs it can pass, and the key the tool needs. Tool names in the server are prefixed <code>steam_</code>.</p>
     <ul class="legend">
       <li><span class="sw k-none" aria-hidden="true"></span>No key</li>
       <li><span class="sw k-local" aria-hidden="true"></span>Local, no network</li>
@@ -577,6 +583,43 @@
           <tbody>
           <tr><th scope="row"><code>dir</code> <span class="req">required</span></th><td>Local folder containing the store and library images</td></tr>
           <tr><th scope="row"><code>slots</code></th><td>Optional file name -&gt; slot, for files whose name and size do not identify them, e.g. { &quot;key_art_final.png&quot;: &quot;libraryHero&quot; }. Wins over inference (reported as inferred_by &quot;explicit&quot;); names not in the folder come back as warnings.</td></tr>
+          </tbody>
+        </table>
+      </article>
+    </section>
+    <section class="group" id="set-build" aria-labelledby="h-build">
+      <h2 id="h-build"><code>build</code> <span class="n">2 tools, on by default</span></h2>
+      <p class="lede">Generate and lint SteamPipe app and depot build files, with a preview of what ships.</p>
+      <article class="tool k-local" id="steam_generateBuildConfig">
+        <h3>Generate Build Config</h3>
+        <p class="meta"><code>steam_generateBuildConfig</code><span class="badge"><span class="sw k-local" aria-hidden="true"></span>Local, no network</span><span class="badge">Reads local files</span></p>
+        <p class="desc">Generate SteamPipe build files (app_build and one depot_build per depot) from a short description of your build, with a preview of which files would ship. Encodes Valve's layout rules: DepotBuildConfig root, ContentRoot only in the app file, single backslashes on Windows, default exclusions (plus an Unreal preset), Preview on by default, and SetLive only for a named beta branch (default is refused). IDs can be env placeholders so a public repo never commits them. Returns the text; writes files only when output_dir is given. Local only. No API key required.</p>
+        <table class="params">
+          <caption>Inputs</caption>
+          <tbody>
+          <tr><th scope="row"><code>appid</code></th><td>App ID written into the file. Use appid_env instead for a public repo.</td></tr>
+          <tr><th scope="row"><code>appid_env</code></th><td>Env var holding the App ID; the VDF gets a ${NAME} placeholder instead of the number</td></tr>
+          <tr><th scope="row"><code>content_root</code> <span class="req">required</span></th><td>Folder whose files ship (for Unreal, BuildCookRun's packaged Windows folder). Absolute, or relative to where the app build file will live.</td></tr>
+          <tr><th scope="row"><code>depots</code> <span class="req">required</span></th><td>One entry per depot; each needs depotid or depotid_env</td></tr>
+          <tr><th scope="row"><code>branch</code></th><td>Beta branch to set live after upload, e.g. &quot;development&quot;. &quot;default&quot; is refused. Omit to only upload.</td></tr>
+          <tr><th scope="row"><code>description</code></th><td>Build description shown in Steamworks</td></tr>
+          <tr><th scope="row"><code>preset</code></th><td>default excludes steam_appid.txt, *.log, *.pdb; unreal also excludes Saved, Intermediate, *.debug, *.sym, and debug manifests</td></tr>
+          <tr><th scope="row"><code>preview</code></th><td>Write &quot;Preview&quot; &quot;1&quot; (default true): steamcmd checks the build without uploading</td></tr>
+          <tr><th scope="row"><code>build_output</code></th><td>Folder for steamcmd logs and cache (default ../output)</td></tr>
+          <tr><th scope="row"><code>project_dir</code></th><td>Your project folder; warns when content_root is outside it</td></tr>
+          <tr><th scope="row"><code>output_dir</code></th><td>Existing folder to write the files into. Omit to only return the text.</td></tr>
+          </tbody>
+        </table>
+      </article>
+      <article class="tool k-local" id="steam_validateBuildConfig">
+        <h3>Validate Build Config</h3>
+        <p class="meta"><code>steam_validateBuildConfig</code><span class="badge"><span class="sw k-local" aria-hidden="true"></span>Local, no network</span><span class="badge">Reads local files</span></p>
+        <p class="desc">Lint a SteamPipe app_build VDF and the depot_build files it references before you upload. Errors: PARSE_ERROR, NOT_APP_BUILD, DEPOT_ROOT_KEY, MISSING_APPID, BAD_APPID, MISSING_DEPOTID, DEPOT_ID_MISMATCH, NO_DEPOTS, DEPOT_FILE_MISSING, NO_FILE_MAPPING, DOUBLED_BACKSLASH, ABSOLUTE_PATH_OUTSIDE_ROOT, SETLIVE_DEFAULT, INLINE_ID (with public_repo). Warnings: UNKNOWN_KEY, CONTENTROOT_IN_DEPOT, PREVIEW_OFF, NO_CONTENTROOT. Local only. No API key required.</p>
+        <table class="params">
+          <caption>Inputs</caption>
+          <tbody>
+          <tr><th scope="row"><code>path</code> <span class="req">required</span></th><td>Path to an app_build_*.vdf file; the depot files it lists are read too</td></tr>
+          <tr><th scope="row"><code>public_repo</code></th><td>Treat App and Depot IDs written inline as errors, because the files live in a public repo (default false)</td></tr>
           </tbody>
         </table>
       </article>

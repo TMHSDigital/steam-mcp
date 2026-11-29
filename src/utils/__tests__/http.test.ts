@@ -171,12 +171,17 @@ describe("HTTP client authentication", () => {
 describe("httpToolsets", () => {
   const all = [...TOOLSET_NAMES];
 
-  it("drops mutations and assets by default, with a notice for each", () => {
+  it("drops mutations, assets, and build by default, with a notice for each", () => {
     const { enabled, notices } = httpToolsets(all, {});
     expect(enabled).not.toContain("mutations");
     expect(enabled).not.toContain("assets");
+    expect(enabled).not.toContain("build");
     expect(enabled).toContain("store");
-    expect(notices).toHaveLength(2);
+    expect(notices).toHaveLength(3);
+  });
+
+  it("lets STEAM_MCP_HTTP_ALLOW_ASSETS opt build in, since it reads and writes local files (#60)", () => {
+    expect(httpToolsets(all, { STEAM_MCP_HTTP_ALLOW_ASSETS: "1" }).enabled).toContain("build");
   });
 
   it.each([

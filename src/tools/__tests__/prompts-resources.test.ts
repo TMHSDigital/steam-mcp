@@ -41,7 +41,7 @@ const toolNames = new Set(registeredTools().keys());
 describe("prompts", () => {
   it("registers the workflow prompts", () => {
     expect([...prompts.keys()].sort()).toEqual(
-      ["achievement-health", "competitor-snapshot", "launch-readiness", "player-support", "regional-price-audit", "review-digest", "sales-report", "workshop-health"],
+      ["achievement-health", "competitor-snapshot", "launch-readiness", "player-support", "regional-price-audit", "review-digest", "sales-report", "ship-a-build", "workshop-health"],
     );
   });
 
@@ -55,6 +55,7 @@ describe("prompts", () => {
     ["sales-report", { appid: "620", days: "14" }],
     ["launch-readiness", { dir: "./art", appid: "620" }],
     ["player-support", { player: "gabelogannewell", appid: "620" }],
+    ["ship-a-build", { content_root: "Saved/StagedBuilds/Windows", branch: "development", preset: "unreal" }],
   ])("%s only names tools that exist", (name, args) => {
     const prompt = prompts.get(name)!;
     expect(z.object(prompt.argsSchema).safeParse(args).success).toBe(true);
@@ -76,6 +77,7 @@ describe("prompts", () => {
     "sales-report": { appid: "620" },
     "launch-readiness": { dir: "./art", appid: "620" },
     "player-support": { player: "76561197960287930", appid: "620" },
+    "ship-a-build": { content_root: "build/Windows", branch: "development" },
   };
 
   it.each<[string, ToolsetName[]]>([
@@ -104,6 +106,17 @@ describe("prompts", () => {
     ]);
     expect(promptsFor(new Set()).size).toBe(0);
     expect(Object.keys(sampleArgs).sort()).toEqual([...prompts.keys()].sort());
+  });
+
+  it("ship-a-build never sets default live and asks for no password (#60)", () => {
+    const text = prompts.get("ship-a-build")!.cb({ content_root: "build/Windows", branch: "development" }).messages[0].content.text;
+    expect(text).toContain('branch "development"');
+    expect(text).toContain("Never set the default (public) branch live");
+    expect(text).toContain("Never ask for or handle a Steam password");
+    expect(promptsFor(toolNamesFor(["build"])).has("ship-a-build")).toBe(true);
+    const handOver = promptsFor(toolNamesFor(["build"])).get("ship-a-build")!.cb({ content_root: "x" }).messages[0].content.text;
+    expect(handOver).toContain("+run_app_build");
+    expect(z.object(prompts.get("ship-a-build")!.argsSchema).safeParse({ content_root: "x", branch: "bad branch" }).success).toBe(false);
   });
 
   it("sales-report asks for the right window and comparison (#135)", () => {

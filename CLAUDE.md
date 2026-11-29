@@ -4,7 +4,7 @@
 
 ## What is this?
 
-An MCP (Model Context Protocol) server that exposes Steam Web API endpoints as structured tools for AI-powered IDEs. It is the companion server for the [Steam Developer Tools](https://github.com/TMHSDigital/Steam-Cursor-Plugin) Cursor plugin, which provides 30 skills and 9 rules for Steam/Steamworks development. The server provides 41 tools: 34 read-only, 5 write (Partner API mutations gated by confirm/dry-run), and 2 SDK code-example generators.
+An MCP (Model Context Protocol) server that exposes Steam Web API endpoints as structured tools for AI-powered IDEs. It is the companion server for the [Steam Developer Tools](https://github.com/TMHSDigital/Steam-Cursor-Plugin) Cursor plugin, which provides 30 skills and 9 rules for Steam/Steamworks development. The server provides 43 tools: 36 read-only, 5 write (Partner API mutations gated by confirm/dry-run), and 2 SDK code-example generators.
 
 The plugin's skills reference these MCP tools to fetch live data from Steam - player stats, store info, workshop items, leaderboards, and more.
 
@@ -33,6 +33,10 @@ src/
     validate.ts          Pure validateStoreAsset(path, slot) and validateStoreAssetBuffer
     audit.ts             Folder audit: slot inference by name or size, missing required slots
     safePath.ts          Every local file read goes through here: refuses network/device paths and links, caps size
+  build/
+    vdf.ts               KeyValues (VDF) reader and writer; quoted strings take no escapes (SteamPipe paths)
+    generate.ts          app_build/depot_build generation, exclusion presets, file-mapping preview
+    validate.ts          Lint codes for existing build files
   utils/
     steam-api.ts         Shared fetch wrapper, URL builders, API key helper, error formatting
     cache.ts             Response cache TTLs and the per-endpoint rate-limit token buckets
@@ -65,7 +69,7 @@ docs/                    GitHub Pages site (generated HTML + hand-written styles
 - `errorResponse()` formats errors as MCP-compatible `{ isError: true }` responses.
 - Tools that need an API key call `requireApiKey()` which reads `STEAM_API_KEY` from env and throws `MissingApiKeyError` with setup instructions if missing.
 - Any tool that performs a live mutation must use the shared confirm gate in `src/utils/confirm.ts`: spread `confirmSchema`, call `refuseIfUnconfirmed` before any network I/O, run the dry-run branch before `requireApiKey()`, and never send unless `dry_run: false` and `confirm: true`.
-- Tools that work without any configuration: the network tools whose description says "No API key required" (getAppDetails, searchApps, getPlayerCount, getAchievementStats, getPriceOverview, getRegionalPricing, getReviews, getAppReviewSummary, getNewsForApp, getDeckCompatibility, getFeatured, compareApps, browseByTag, getWorkshopItem, and getGlobalStatsForGame when `stat_names` is given), plus the local tools (validateStoreAsset, validateStoreAssetDir, and the createLobby/uploadWorkshopItem SDK guides). The generated tool reference (`docs/tools.html`) shows each tool's key and is drift-tested.
+- Tools that work without any configuration: the network tools whose description says "No API key required" (getAppDetails, searchApps, getPlayerCount, getAchievementStats, getPriceOverview, getRegionalPricing, getReviews, getAppReviewSummary, getNewsForApp, getDeckCompatibility, getFeatured, compareApps, browseByTag, getWorkshopItem, and getGlobalStatsForGame when `stat_names` is given), plus the local tools (validateStoreAsset, validateStoreAssetDir, generateBuildConfig, validateBuildConfig, and the createLobby/uploadWorkshopItem SDK guides). The generated tool reference (`docs/tools.html`) shows each tool's key and is drift-tested.
 
 ## How to build and run
 
@@ -121,8 +125,8 @@ No-auth tools can be tested without setting `STEAM_API_KEY`.
 | `STEAM_MCP_HTTP_TOKEN` | HTTP off loopback | Bearer token (16+ chars) required on `/mcp`. The server refuses a non-loopback `--host` without it. |
 | `STEAM_MCP_ALLOWED_HOSTS` | HTTP only | Comma-separated Host/Origin values to accept (default `localhost,127.0.0.1,[::1]`; `*` disables the check). DNS-rebinding guard, not access control. |
 | `STEAM_MCP_HTTP_ALLOW_WRITES` | HTTP only | `1` lets the `mutations` toolset load in HTTP mode. |
-| `STEAM_MCP_HTTP_ALLOW_ASSETS` | HTTP only | `1` lets the `assets` toolset (local file reads) load in HTTP mode. |
-| `STEAM_MCP_TOOLSETS` | No | Comma-separated toolsets to load (`store`, `community`, `publisher`, `mutations`, `sdk`, `assets`) or `all`. Default: all except `mutations`. |
+| `STEAM_MCP_HTTP_ALLOW_ASSETS` | HTTP only | `1` lets the `assets` and `build` toolsets (local file access) load in HTTP mode. |
+| `STEAM_MCP_TOOLSETS` | No | Comma-separated toolsets to load (`store`, `community`, `publisher`, `mutations`, `sdk`, `assets`, `build`) or `all`. Default: all except `mutations`. |
 | `STEAM_MCP_READ_ONLY` | No | `1` removes the `mutations` toolset even if listed. |
 | `STEAM_MCP_CACHE_TTL` | No | Unset: per-endpoint TTLs for public GETs (30s player count to 1h schema). `0` disables caching. Any other number of seconds replaces every TTL. |
 | `STEAM_MCP_DEBUG` | No | `1` logs each Steam request (host, path, query keys, status, attempt, latency) to stderr and MCP logging. Never logs values. |

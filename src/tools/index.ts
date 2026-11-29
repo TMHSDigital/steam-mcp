@@ -42,6 +42,8 @@ import { register as registerGetPlayerBans } from "./getPlayerBans.js";
 import { register as registerGetSalesSummary } from "./getSalesSummary.js";
 import { register as registerGetChangedSalesDates } from "./getChangedSalesDates.js";
 import { register as registerGetWishlistReport } from "./getWishlistReport.js";
+import { register as registerGenerateBuildConfig } from "./generateBuildConfig.js";
+import { register as registerValidateBuildConfig } from "./validateBuildConfig.js";
 
 type Registrar = (server: McpServer) => void;
 
@@ -97,6 +99,7 @@ export const TOOLSETS = {
   ],
   sdk: [registerCreateLobby, registerUploadWorkshopItem],
   assets: [registerValidateStoreAsset, registerValidateStoreAssetDir],
+  build: [registerGenerateBuildConfig, registerValidateBuildConfig],
 } satisfies Record<string, Registrar[]>;
 
 export type ToolsetName = keyof typeof TOOLSETS;

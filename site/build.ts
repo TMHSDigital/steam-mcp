@@ -64,7 +64,7 @@ interface ZodLike {
  * tool cannot reach the site without one.
  */
 export function keyNeed(toolset: ToolsetName, name: string, description: string): KeyNeed {
-  if (toolset === "sdk" || toolset === "assets") return "local";
+  if (toolset === "sdk" || toolset === "assets" || toolset === "build") return "local";
   if (/Financial API Group key/.test(description)) return "financial";
   if (/publisher (API )?key/i.test(description)) return "publisher";
   if (/No API key required/.test(description)) return "none";
@@ -165,9 +165,10 @@ const TOOLSET_BLURBS: Record<ToolsetName, string> = {
   mutations: "Set or clear achievements, upload scores, grant items, edit Workshop metadata.",
   sdk: "C++, C#, and GDScript for lobbies and Workshop uploads, which need the Steamworks SDK.",
   assets: "Check capsule, hero, logo, and icon art against Valve's sizes before you upload.",
+  build: "Generate and lint SteamPipe app and depot build files, with a preview of what ships.",
 };
 
-const TOOLSET_ORDER: ToolsetName[] = ["store", "community", "publisher", "assets", "sdk", "mutations"];
+const TOOLSET_ORDER: ToolsetName[] = ["store", "community", "publisher", "assets", "build", "sdk", "mutations"];
 
 /** Site path prefix on GitHub Pages, for pages served at arbitrary URLs (404). */
 const BASE_PATH = new URL(SITE_URL).pathname;
@@ -522,7 +523,7 @@ const KIND_LABELS: Record<ToolKind, string> = {
 };
 
 function kindLabel(t: SiteTool): string {
-  if (t.kind === "read" && t.toolset === "assets") return "Reads local files";
+  if (t.kind === "read" && (t.toolset === "assets" || t.toolset === "build")) return "Reads local files";
   return KIND_LABELS[t.kind];
 }
 

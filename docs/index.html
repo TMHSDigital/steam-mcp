@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Steam MCP Server: 41 Steam tools for your coding agent</title>
-<meta name="description" content="MCP server with 41 Steam Web API tools for Cursor, Claude Code, VS Code, and other MCP clients: store data, player counts, reviews, pricing, achievements, Workshop, leaderboards, and sales. 19 work without an API key.">
+<title>Steam MCP Server: 43 Steam tools for your coding agent</title>
+<meta name="description" content="MCP server with 43 Steam Web API tools for Cursor, Claude Code, VS Code, and other MCP clients: store data, player counts, reviews, pricing, achievements, Workshop, leaderboards, and sales. 21 work without an API key.">
 <link rel="canonical" href="https://tmhsdigital.github.io/steam-mcp/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Steam MCP Server">
-<meta property="og:title" content="Steam MCP Server: 41 Steam tools for your coding agent">
-<meta property="og:description" content="MCP server with 41 Steam Web API tools for Cursor, Claude Code, VS Code, and other MCP clients: store data, player counts, reviews, pricing, achievements, Workshop, leaderboards, and sales. 19 work without an API key.">
+<meta property="og:title" content="Steam MCP Server: 43 Steam tools for your coding agent">
+<meta property="og:description" content="MCP server with 43 Steam Web API tools for Cursor, Claude Code, VS Code, and other MCP clients: store data, player counts, reviews, pricing, achievements, Workshop, leaderboards, and sales. 21 work without an API key.">
 <meta property="og:url" content="https://tmhsdigital.github.io/steam-mcp/">
 <meta property="og:image" content="https://tmhsdigital.github.io/steam-mcp/assets/og.png">
 <meta property="og:image:width" content="1200">
@@ -37,8 +37,8 @@
 </header>
 <main id="main">
   <section class="wrap hero">
-    <h1>41 Steam tools for your coding agent</h1>
-    <p class="lede">Store data, player counts, reviews, regional prices, achievements, Workshop, leaderboards, and sales, as MCP tools for Cursor, Claude Code, VS Code, and any other MCP client. 19 of them work with no API key.</p>
+    <h1>43 Steam tools for your coding agent</h1>
+    <p class="lede">Store data, player counts, reviews, regional prices, achievements, Workshop, leaderboards, and sales, as MCP tools for Cursor, Claude Code, VS Code, and any other MCP client. 21 of them work with no API key.</p>
     <div class="cta">
       <div class="npx"><div class="code"><pre><code>npx -y @tmhs/steam-mcp</code></pre><button type="button" class="copy" data-copy hidden aria-label="Copy install command">Copy</button></div></div>
       <a class="btn" href="#setup">Set it up</a>
@@ -47,7 +47,7 @@
       <span class="lab" id="key-legend">Key needed</span>
       <ul class="legend" aria-labelledby="key-legend">
       <li><span class="sw k-none" aria-hidden="true"></span>No key: 15</li>
-      <li><span class="sw k-local" aria-hidden="true"></span>Local, no network: 4</li>
+      <li><span class="sw k-local" aria-hidden="true"></span>Local, no network: 6</li>
       <li><span class="sw k-key" aria-hidden="true"></span>Steam Web API key: 8</li>
       <li><span class="sw k-publisher" aria-hidden="true"></span>Publisher key: 11</li>
       <li><span class="sw k-financial" aria-hidden="true"></span>Financial API key: 3</li>
@@ -106,6 +106,13 @@
       <ul>
         <li><a class="chip k-local" href="tools.html#steam_validateStoreAsset" title="Local, no network">validateStoreAsset</a></li>
         <li><a class="chip k-local" href="tools.html#steam_validateStoreAssetDir" title="Local, no network">validateStoreAssetDir</a></li>
+      </ul>
+    </div>
+    <div class="col">
+      <h3><span>build</span><span class="n">2</span></h3>
+      <ul>
+        <li><a class="chip k-local" href="tools.html#steam_generateBuildConfig" title="Local, no network">generateBuildConfig</a></li>
+        <li><a class="chip k-local" href="tools.html#steam_validateBuildConfig" title="Local, no network">validateBuildConfig</a></li>
       </ul>
     </div>
     <div class="col">
@@ -274,6 +281,7 @@
         <tr><th scope="row"><code>community</code></th><td>8</td><td>Profiles, libraries, player achievements and stats, Workshop, bans.</td><td>On</td></tr>
         <tr><th scope="row"><code>publisher</code></th><td>11</td><td>Leaderboards, achievement schemas, global stats, betas, builds, ownership, inventory, sales.</td><td>On</td></tr>
         <tr><th scope="row"><code>assets</code></th><td>2</td><td>Check capsule, hero, logo, and icon art against Valve's sizes before you upload.</td><td>On</td></tr>
+        <tr><th scope="row"><code>build</code></th><td>2</td><td>Generate and lint SteamPipe app and depot build files, with a preview of what ships.</td><td>On</td></tr>
         <tr><th scope="row"><code>sdk</code></th><td>2</td><td>C++, C#, and GDScript for lobbies and Workshop uploads, which need the Steamworks SDK.</td><td>On</td></tr>
         <tr><th scope="row"><code>mutations</code></th><td>5</td><td>Set or clear achievements, upload scores, grant items, edit Workshop metadata.</td><td><strong class="warn">Off</strong></td></tr>
         </tbody>
@@ -295,6 +303,7 @@
         <li><code>launch-readiness</code><span>Pass/fail checklist for a store page: local art folder plus the live store listing.</span></li>
         <li><code>player-support</code><span>One-player card for refund, bug-report, and cheating tickets: profile, bans, ownership of your app, and achievement progress. Needs the community and publisher toolsets and a publisher key.</span></li>
         <li><code>workshop-health</code><span>See what is trending, what is top-rated, and whether top items are going stale.</span></li>
+        <li><code>ship-a-build</code><span>Generate and lint SteamPipe build files, then upload a preview build (or hand over the steamcmd command). Never sets the default branch live.</span></li>
       </ul>
     </div>
     <div>

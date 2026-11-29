@@ -12,14 +12,14 @@
   <a href="https://www.npmjs.com/package/@tmhs/steam-mcp"><img src="https://img.shields.io/npm/v/@tmhs/steam-mcp" alt="npm version"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-CC_BY--ND_4.0-lightgrey" alt="license: CC BY-ND 4.0"></a>
   <a href="https://github.com/TMHSDigital/Steam-MCP/actions/workflows/ci.yml"><img src="https://github.com/TMHSDigital/Steam-MCP/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://github.com/TMHSDigital/Steam-MCP#available-tools---41-total"><img src="https://img.shields.io/badge/MCP_tools-41-blue" alt="MCP tools"></a>
+  <a href="https://github.com/TMHSDigital/Steam-MCP#available-tools---43-total"><img src="https://img.shields.io/badge/MCP_tools-43-blue" alt="MCP tools"></a>
 </p>
 
 <p align="center"><a href="https://tmhsdigital.github.io/steam-mcp/">Website</a> - <a href="https://tmhsdigital.github.io/steam-mcp/tools.html">Tool reference</a> - <a href="CHANGELOG.md">Changelog</a></p>
 
 ---
 
-<p align="center"><strong>41 MCP tools</strong> - 34 read - 5 write - 2 SDK guides</p>
+<p align="center"><strong>43 MCP tools</strong> - 36 read - 5 write - 2 SDK guides</p>
 
 Works with Cursor, Claude Code, Claude Desktop, VS Code, Windsurf, and any other MCP client. It is also the live-data half of the [Steam Developer Tools](https://github.com/TMHSDigital/Steam-Cursor-Plugin) Cursor plugin.
 
@@ -133,7 +133,7 @@ Each release publishes the image to GitHub Container Registry as `ghcr.io/tmhsdi
 
 HTTP mode is stateless and binds to `127.0.0.1` unless you pass `--host`. To listen on any other address, set `STEAM_MCP_HTTP_TOKEN` (16 characters or more): the server refuses to start without it, and every `/mcp` request must then send `Authorization: Bearer <token>`. The Docker image listens on `0.0.0.0` inside the container, so it always needs a token. Publish the port on `127.0.0.1` unless other machines should reach it.
 
-Requests whose `Host` header (or browser `Origin`) is not in `STEAM_MCP_ALLOWED_HOSTS` (default `localhost,127.0.0.1,[::1]`) are refused. That guards against DNS rebinding; it is not access control. The Steam API key only ever comes from the server's environment, never from a client. Live-mutation tools and the `assets` toolset (local file reads) stay off in HTTP mode unless you set `STEAM_MCP_HTTP_ALLOW_WRITES=1` or `STEAM_MCP_HTTP_ALLOW_ASSETS=1`. `GET /healthz` returns `{"ok":true}` without a token.
+Requests whose `Host` header (or browser `Origin`) is not in `STEAM_MCP_ALLOWED_HOSTS` (default `localhost,127.0.0.1,[::1]`) are refused. That guards against DNS rebinding; it is not access control. The Steam API key only ever comes from the server's environment, never from a client. Live-mutation tools and the `assets` and `build` toolsets (local file access) stay off in HTTP mode unless you set `STEAM_MCP_HTTP_ALLOW_WRITES=1` or `STEAM_MCP_HTTP_ALLOW_ASSETS=1`. `GET /healthz` returns `{"ok":true}` without a token.
 
 <details>
 <summary><strong>Run from a local clone instead</strong></summary>
@@ -163,7 +163,7 @@ Every setting is an environment variable. Put it in the `env` block of your clie
 |----------|---------|--------------|
 | `STEAM_API_KEY` | unset | Steam Web API key. Needed by about half the tools. Leaderboard, partner, and write tools need a publisher key with the server IP allowlisted. |
 | `STEAM_FINANCIAL_API_KEY` | `STEAM_API_KEY` | Financial API Group key for `steam_getSalesSummary`, `steam_getChangedSalesDates`, and `steam_getWishlistReport`. |
-| `STEAM_MCP_TOOLSETS` | all but `mutations` | Comma-separated toolsets to load (`store`, `community`, `publisher`, `mutations`, `sdk`, `assets`) or `all`. See [Toolsets](#toolsets). |
+| `STEAM_MCP_TOOLSETS` | all but `mutations` | Comma-separated toolsets to load (`store`, `community`, `publisher`, `mutations`, `sdk`, `assets`, `build`) or `all`. See [Toolsets](#toolsets). |
 | `STEAM_MCP_READ_ONLY` | unset | `1` removes `mutations` even if `STEAM_MCP_TOOLSETS` lists it. |
 | `STEAM_MCP_CACHE_TTL` | per endpoint | Unset: 30s for player counts up to 1h for schemas. `0` disables the cache. Any other number of seconds replaces every TTL. |
 | `STEAM_MCP_DEBUG` | unset | `1` logs each Steam request to stderr and MCP logging (see [Debugging](#debugging)). |
@@ -173,7 +173,7 @@ Every setting is an environment variable. Put it in the `env` block of your clie
 | `STEAM_MCP_HTTP_TOKEN` | unset | HTTP only: bearer token every `/mcp` request must send (`Authorization: Bearer ...`), at least 16 characters. Required when `--host` is not a loopback address. |
 | `STEAM_MCP_ALLOWED_HOSTS` | `localhost,127.0.0.1,[::1]` | HTTP only: `Host` (and browser `Origin`) values to accept. A DNS-rebinding guard, not access control. `*` disables the check. |
 | `STEAM_MCP_HTTP_ALLOW_WRITES` | unset | HTTP only: `1` lets the `mutations` toolset load. |
-| `STEAM_MCP_HTTP_ALLOW_ASSETS` | unset | HTTP only: `1` lets the `assets` toolset (local file reads) load. |
+| `STEAM_MCP_HTTP_ALLOW_ASSETS` | unset | HTTP only: `1` lets the `assets` and `build` toolsets (local file access) load. |
 | `STEAM_PARTNER_ADMIN` | unset | Partner-admin process only (`src/partner/index.ts`): must be `1` to start it. Ignored by the default server. |
 | `STEAM_PARTNER_COOKIES` | unset | Partner-admin only: path to a cookie-jar file (never a cookie string). |
 | `STEAM_PARTNER_PROFILE_DIR` | unset | Partner-admin only: reserved for profile-based sessions, not used yet. The Partner process needs `STEAM_PARTNER_COOKIES`. |
@@ -244,7 +244,7 @@ That combination is the only way a write tool sends a Partner API request.
 
 See [SECURITY.md](SECURITY.md) for supported versions and how to report a vulnerability.
 
-## Available Tools - 41 Total
+## Available Tools - 43 Total
 
 ### Toolsets
 
@@ -252,11 +252,12 @@ Tools are grouped into toolsets so an agent only loads the ones you need. Set `S
 
 | Toolset | Tools | Default |
 |---------|-------|---------|
-| `store` | getAppDetails, searchApps, getPlayerCount, getAchievementStats, getPriceOverview, getRegionalPricing, getReviews, getAppReviewSummary, getNewsForApp, getDeckCompatibility, getFeatured, compareApps | on |
+| `store` | getAppDetails, searchApps, getPlayerCount, getAchievementStats, getPriceOverview, getRegionalPricing, getReviews, getAppReviewSummary, getNewsForApp, getDeckCompatibility, getFeatured, compareApps, browseByTag | on |
 | `community` | getPlayerSummary, getOwnedGames, getPlayerAchievements, resolveVanityURL, getWorkshopItem, queryWorkshop, getUserStatsForGame, getPlayerBans | on |
-| `publisher` | getLeaderboardsForGame, getLeaderboardEntries, getSchemaForGame, getGlobalStatsForGame, getAppBetas, getAppBuilds, checkAppOwnership, getInventory, getSalesSummary, getChangedSalesDates | on |
+| `publisher` | getLeaderboardsForGame, getLeaderboardEntries, getSchemaForGame, getGlobalStatsForGame, getAppBetas, getAppBuilds, checkAppOwnership, getInventory, getSalesSummary, getChangedSalesDates, getWishlistReport | on |
 | `sdk` | createLobby, uploadWorkshopItem (code guides, no network) | on |
 | `assets` | validateStoreAsset, validateStoreAssetDir | on |
+| `build` | generateBuildConfig, validateBuildConfig (SteamPipe VDFs, local only) | on |
 | `mutations` | updateWorkshopItem, setAchievement, clearAchievement, uploadLeaderboardScore, grantInventoryItem | **off** |
 
 ```json
@@ -279,6 +280,7 @@ Ready-made workflows that most clients show as slash commands. Each one tells th
 | `player-support` | `player` (ID, URL, or vanity name), `appid` | community, publisher (publisher key) | Support card: account age, visibility, bans, ownership and purchase details, achievement progress |
 | `workshop-health` | `appid` | community | Trending vs top-rated Workshop items, stale top items, common tags |
 | `launch-readiness` | `dir`, optional `appid` | assets, store | PASS/FAIL checklist from your local art folder plus the live store page, prices, and Deck status |
+| `ship-a-build` | `content_root`, optional `branch`, `preset` | build | SteamPipe build files generated and linted, then a preview upload plan (or the steamcmd command to run). Never sets the default branch live |
 
 ### Resources
 
@@ -298,7 +300,7 @@ Reference data a client can attach so the agent does not guess:
 These tools declare an MCP `outputSchema` and return `structuredContent` next to the usual JSON text, so clients that support structured output get typed fields without parsing text: `steam_getPlayerCount`, `steam_getAppReviewSummary`, `steam_getPriceOverview`, `steam_compareApps`, `steam_browseByTag`, `steam_getSalesSummary`, `steam_getWishlistReport`. The tool reference on the [website](https://tmhsdigital.github.io/steam-mcp/tools.html) marks them "Typed output".
 
 <details>
-<summary><strong>Read Tools (No Auth) - 17 tools</strong></summary>
+<summary><strong>Read Tools (No Auth) - 19 tools</strong></summary>
 
 These work without an API key:
 
@@ -316,6 +318,8 @@ These work without an API key:
 | `steam_getNewsForApp` | Recent news articles with title, URL, contents, date, and author; filter by `feeds` (for example the developer's own announcements) and look back with `before`. Article text is third-party and labeled untrusted. |
 | `steam_validateStoreAsset` | Local PNG/JPEG vs Valve store, library, achievement, community, and event sizes, plus library-hero heuristics. Checks a whole achievement icon folder for missing achieved/unachieved pairs. |
 | `steam_validateStoreAssetDir` | Launch-readiness audit of a local art folder: infers each slot, validates it, and lists missing required slots and screenshots |
+| `steam_generateBuildConfig` | SteamPipe `app_build` and `depot_build` VDFs from a short description, with a preview of the files that ship. Single backslashes on Windows, default and Unreal exclusions, Preview on, `SetLive` only for a beta branch, optional `${NAME}` placeholders for IDs. Writes only with `output_dir`. |
+| `steam_validateBuildConfig` | Lint an `app_build` VDF and its depot files: parse errors, doubled backslashes, paths outside the content root, `SetLive "default"`, Preview off, inline IDs in a public repo, and more, each with a code. |
 | `steam_getDeckCompatibility` | Steam Deck category (verified, playable, unsupported) and each test result in plain language, for up to 20 apps. Unofficial store endpoint. |
 | `steam_getFeatured` | Current top sellers, new releases, specials, and coming soon for a region |
 | `steam_compareApps` | One compact table for 2-10 apps: price, release date, genres, top user tags, metacritic, reviews, current players, languages. Typed output. |

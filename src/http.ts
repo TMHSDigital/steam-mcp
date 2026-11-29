@@ -42,10 +42,14 @@ export function httpToolsets(
   if (!allowWrites && selected.includes("mutations")) {
     notices.push("HTTP mode: mutations toolset disabled. Set STEAM_MCP_HTTP_ALLOW_WRITES=1 to enable it.");
   }
-  if (!allowAssets && selected.includes("assets")) {
-    notices.push("HTTP mode: assets toolset (local file reads) disabled. Set STEAM_MCP_HTTP_ALLOW_ASSETS=1 to enable it.");
+  // build reads local folders and can write VDF files, so it shares the assets opt-in (#60).
+  for (const local of ["assets", "build"] as const) {
+    if (!allowAssets && selected.includes(local)) {
+      notices.push(`HTTP mode: ${local} toolset (local file access) disabled. Set STEAM_MCP_HTTP_ALLOW_ASSETS=1 to enable it.`);
+    }
   }
-  const enabled = selected.filter((n) => (n !== "mutations" || allowWrites) && (n !== "assets" || allowAssets));
+  const isLocal = (n: ToolsetName) => n === "assets" || n === "build";
+  const enabled = selected.filter((n) => (n !== "mutations" || allowWrites) && (!isLocal(n) || allowAssets));
   return { enabled, notices };
 }
 

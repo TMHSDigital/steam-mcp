@@ -239,6 +239,16 @@ const CASES: Record<string, Case> = {
     },
     expect: ['"name":"Portal 2"', '"tagid":1664'],
   },
+  steam_generateBuildConfig: {
+    args: { appid: 480, content_root: "C:\Builds\Windows", depots: [{ depotid: 481 }] },
+    expect: ['"app_build_file":"app_build_480.vdf"', "DepotBuildConfig"],
+    noFetch: true,
+  },
+  steam_validateBuildConfig: {
+    args: { path: pngPath },
+    expect: ['"code":"NOT_APP_BUILD"'],
+    noFetch: true,
+  },
   steam_validateStoreAssetDir: {
     args: { dir: tmpdir() },
     expect: ['"missing_slots"'],
