@@ -98,7 +98,7 @@ Most clients show the server's [prompts](#prompts) as slash commands, so a whole
 
 | Client | Where it goes |
 |---|---|
-| **Cursor** | The Quick start JSON in `.cursor/mcp.json` (project) or `~/.cursor/mcp.json` (global). Pair it with the [Steam Developer Tools](https://github.com/TMHSDigital/Steam-Cursor-Plugin) plugin for 30 skills that use these tools. |
+| **Cursor** | The Quick start JSON in `.cursor/mcp.json` (project) or `~/.cursor/mcp.json` (global). Pair it with the [Steam Developer Tools](https://github.com/TMHSDigital/Steam-Developer-Tools) plugin for 30 skills that use these tools. |
 | **Claude Desktop** | Download [`steam-mcp.mcpb`](https://github.com/TMHSDigital/steam-mcp/releases/latest/download/steam-mcp.mcpb) and open it (or drag it into Settings > Extensions). Claude Desktop asks for the optional keys and keeps them in the OS keychain. To configure by hand instead, put the Quick start JSON in `claude_desktop_config.json` (Settings > Developer > Edit Config). |
 | **Claude Code** | `claude mcp add steam -e STEAM_API_KEY=your_key_here -- npx -y @tmhs/steam-mcp` (leave out `-e ...` to start keyless). |
 | **VS Code** (Copilot agent mode) | `.vscode/mcp.json`, which uses a `servers` key and a `type` (below). |
@@ -483,7 +483,7 @@ Partner-admin tools (`steam_partnerLogin`, `steam_uploadStoreImage`, `steam_uplo
 
 ## Related
 
-- [Steam Developer Tools](https://github.com/TMHSDigital/Steam-Cursor-Plugin): a Cursor plugin with 30 skills and 9 rules for Steamworks development. Its skills call these tools for live data.
+- [Steam Developer Tools](https://github.com/TMHSDigital/Steam-Developer-Tools): a Cursor plugin with 30 skills and 9 rules for Steamworks development. Its skills call these tools for live data.
 
 ## Support the project
 

@@ -4,7 +4,7 @@
 
 ## What is this?
 
-An MCP (Model Context Protocol) server that exposes Steam Web API endpoints as structured tools for AI-powered IDEs. It is the companion server for the [Steam Developer Tools](https://github.com/TMHSDigital/Steam-Cursor-Plugin) Cursor plugin, which provides 30 skills and 9 rules for Steam/Steamworks development. The server provides 45 tools: 36 read-only, 7 write (Partner API mutations and SteamPipe deploys, gated by confirm/dry-run), and 2 SDK code-example generators.
+An MCP (Model Context Protocol) server that exposes Steam Web API endpoints as structured tools for AI-powered IDEs. It is the companion server for the [Steam Developer Tools](https://github.com/TMHSDigital/Steam-Developer-Tools) Cursor plugin, which provides 30 skills and 9 rules for Steam/Steamworks development. The server provides 45 tools: 36 read-only, 7 write (Partner API mutations and SteamPipe deploys, gated by confirm/dry-run), and 2 SDK code-example generators.
 
 The plugin's skills reference these MCP tools to fetch live data from Steam - player stats, store info, workshop items, leaderboards, and more.
 
@@ -142,4 +142,4 @@ No-auth tools can be tested without setting `STEAM_API_KEY`.
 
 ## Relationship to the companion plugin
 
-This repo ([Steam-MCP](https://github.com/TMHSDigital/Steam-MCP)) provides the live API layer. The companion repo ([Steam-Cursor-Plugin](https://github.com/TMHSDigital/Steam-Cursor-Plugin)) provides the Cursor IDE integration (skills, rules, and workflows). Together they give developers a complete Steam/Steamworks development toolkit inside Cursor.
+This repo ([Steam-MCP](https://github.com/TMHSDigital/Steam-MCP)) provides the live API layer. The companion repo ([Steam-Developer-Tools](https://github.com/TMHSDigital/Steam-Developer-Tools)) provides the Cursor IDE integration (skills, rules, and workflows). Together they give developers a complete Steam/Steamworks development toolkit inside Cursor.

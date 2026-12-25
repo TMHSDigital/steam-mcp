@@ -12,7 +12,7 @@ import { registerResources } from "../src/resources.js";
 export const SITE_URL = "https://tmhsdigital.github.io/steam-mcp/";
 export const REPO_URL = "https://github.com/TMHSDigital/steam-mcp";
 const NPM_URL = "https://www.npmjs.com/package/@tmhs/steam-mcp";
-const PLUGIN_SITE = "https://tmhsdigital.github.io/Steam-Cursor-Plugin/";
+const PLUGIN_SITE = "https://tmhsdigital.github.io/Steam-Developer-Tools/";
 
 const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as {
   name: string;
