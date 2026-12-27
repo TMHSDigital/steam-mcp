@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Updated two locked dependencies for published advisories: `cross-spawn` 7.0.6 to 7.1.2 (command and argument injection on Windows, critical) and `hono` 4.13.20 to 4.13.28 (path confusion in its AWS Lambda adapters, low). Both arrive through `@modelcontextprotocol/sdk`.
+
 ## [0.12.0] - 2026-11-29
 
 ### Added
